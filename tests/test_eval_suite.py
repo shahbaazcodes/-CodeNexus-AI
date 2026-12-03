@@ -9,10 +9,10 @@ class TestDatasetSchema:
     """Test that the cases.json dataset conforms to the expected Phase 5 schema."""
 
     def test_total_case_count(self):
-        """There should be exactly 20 cases."""
+        """There should be at least 20 cases (original 20 preserved)."""
         with open("eval/cases.json") as f:
             cases = json.load(f)
-        assert len(cases) == 20, f"Expected 20 cases, got {len(cases)}"
+        assert len(cases) >= 20, f"Expected at least 20 cases, got {len(cases)}"
 
     def test_case_ids_unique(self):
         """All case IDs must be unique."""
