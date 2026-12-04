@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy only the application files needed to run the gateway.
 COPY web_server.py .
 COPY agents.py .
+COPY usage_meter.py .
 COPY static ./static
 COPY templates ./templates
 
