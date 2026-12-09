@@ -48,6 +48,42 @@ MCP_TIMEOUT = float(os.getenv("MCP_TIMEOUT", "5.0"))
 # never hardcoded, never read from .env). Protects AI-consuming endpoints.
 CODENEXUS_API_KEY = os.getenv("CODENEXUS_API_KEY", "").strip()
 
+# Public-demo feature flag. When enabled, public visitors can analyze code
+# without supplying an API key. Never disables auth globally; only /analyze
+# is exempted. /usage/summary and /health/providers remain protected.
+PUBLIC_DEMO_MODE = os.getenv("PUBLIC_DEMO_MODE", "0").strip() == "1"
+
+# Public-demo abuse protection (per-process, in-memory, resets on restart).
+PUBLIC_DEMO_MAX_REQUESTS_PER_SESSION = int(os.getenv("PUBLIC_DEMO_MAX_REQUESTS_PER_SESSION", "50"))
+PUBLIC_DEMO_MAX_CONTENT_LEN = int(os.getenv("PUBLIC_DEMO_MAX_CONTENT_LEN", "16384"))  # 16 KiB
+
+
+class _PublicDemoRateLimiter:
+    """In-process rate limiter for the public-demo path.
+
+    Tracks request counts only (no source code, no secrets). Not shared
+    across application instances; intended as a single-instance guard.
+    """
+
+    def __init__(self, max_requests: int) -> None:
+        self.max_requests = max(0, max_requests)
+        self._count = 0
+
+    def allow(self) -> bool:
+        if self.max_requests == 0:
+            return True  # unlimited
+        if self._count >= self.max_requests:
+            return False
+        self._count += 1
+        return True
+
+    @property
+    def count(self) -> int:
+        return self._count
+
+
+_public_demo_limiter = _PublicDemoRateLimiter(PUBLIC_DEMO_MAX_REQUESTS_PER_SESSION)
+
 
 def _require_api_key(request: Request) -> Optional[JSONResponse]:
     """Reject requests missing or presenting an invalid API key.
@@ -58,6 +94,19 @@ def _require_api_key(request: Request) -> Optional[JSONResponse]:
     HTTPException) avoids interception by the app's catch-all exception
     handler.
     """
+    # Public-demo path: /analyze is open to everyone when demo mode is on.
+    if PUBLIC_DEMO_MODE and request.url.path == "/analyze":
+        if not _public_demo_limiter.allow():
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": {
+                        "code": "PUBLIC_DEMO_RATE_LIMITED",
+                        "message": "Public demo rate limit reached. Try again later.",
+                    }
+                },
+            )
+        return None
     provided = request.headers.get("x-api-key", "")
     if not CODENEXUS_API_KEY or not secrets.compare_digest(provided, CODENEXUS_API_KEY):
         return JSONResponse(
@@ -68,7 +117,8 @@ def _require_api_key(request: Request) -> Optional[JSONResponse]:
 
 
 # Routes that require authentication: any endpoint that can trigger AI
-# processing or reveal provider/usage state.
+# processing or reveal provider/usage state. /analyze is conditionally
+# exempted by PUBLIC_DEMO_MODE in the middleware above.
 API_KEY_ROUTES = {
     "/analyze",
     "/usage/summary",
@@ -403,6 +453,18 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
     returned with only minimal metadata quarantined (no source, no keys,
     no paths).
     """
+    # Public-demo input-size cap (smaller than the global 64 KiB MAX_CONTENT_LEN).
+    if PUBLIC_DEMO_MODE and len(payload.content) > PUBLIC_DEMO_MAX_CONTENT_LEN:
+        raise HTTPException(
+            status_code=413,
+            detail={
+                "error": {
+                    "code": "PUBLIC_DEMO_PAYLOAD_TOO_LARGE",
+                    "message": "Code input exceeds the public-demo size limit.",
+                }
+            },
+        )
+
     mcp_payload = {
         "filename": payload.filename,
         "content": payload.content,
