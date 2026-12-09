@@ -324,6 +324,92 @@ def test_health_endpoint_public(client):
     assert data["status"] == "online"
 
 
+# ── Public-demo mode ──
+def _enable_public_demo(monkeypatch):
+    """Enable PUBLIC_DEMO_MODE and reset the in-process limiter."""
+    monkeypatch.setattr(web_server, "PUBLIC_DEMO_MODE", True)
+    web_server._public_demo_limiter._count = 0
+
+
+def test_public_demo_analyze_without_api_key(monkeypatch, client):
+    """Public visitor can analyze code without supplying an API key."""
+    _enable_public_demo(monkeypatch)
+    with patch.object(web_server, "_safe_metrics", return_value=(88, "Low", None)), \
+         patch.object(web_server, "run_pipeline", return_value={
+             "review": "Looks good.", "bugs": "No bugs.",
+             "refactored": "def hello():\n    print(\"hello\")\n",
+             "docs": "def hello():\n    print(\"hello\")\n",
+             "health_score": 88, "risk_level": "Low",
+         }):
+        resp = client.post("/analyze", json=VALID_PAYLOAD)
+        assert resp.status_code == 200, resp.text
+        data = resp.json()
+        assert "review" in data and "bugs" in data
+
+
+def test_public_demo_protected_routes_still_require_key(monkeypatch, client):
+    """/usage/summary and /health/providers remain protected in demo mode."""
+    _enable_public_demo(monkeypatch)
+    assert client.post("/usage/summary").status_code == 401
+    assert client.get("/health/providers").status_code == 401
+
+
+def test_public_demo_rate_limit(monkeypatch, client):
+    """Public-demo rate limit rejects requests beyond the session cap."""
+    monkeypatch.setattr(web_server, "PUBLIC_DEMO_MODE", True)
+    web_server._public_demo_limiter = web_server._PublicDemoRateLimiter(max_requests=1)
+    web_server._public_demo_limiter._count = 0
+
+    web_server._public_demo_limiter._count = 1
+    resp = client.post("/analyze", json=VALID_PAYLOAD)
+    assert resp.status_code == 429
+    body = resp.json()
+    assert body["error"]["code"] == "PUBLIC_DEMO_RATE_LIMITED"
+
+
+def test_public_demo_payload_too_large(monkeypatch, client):
+    """Public-demo oversized input returns 413."""
+    monkeypatch.setattr(web_server, "PUBLIC_DEMO_MODE", True)
+    web_server._public_demo_limiter._count = 0
+    big = "x = 1\n" * 3000  # ~16 KiB, exceeds 16384-byte demo cap
+    resp = client.post("/analyze", json={
+        "filename": "main.py", "language": "python", "content": big,
+    })
+    assert resp.status_code == 413
+    body = resp.json()
+    assert body["detail"]["error"]["code"] == "PUBLIC_DEMO_PAYLOAD_TOO_LARGE"
+
+
+def test_public_demo_no_secret_leaked_in_response(monkeypatch, client):
+    """No CODENEXUS_API_KEY or secret is echoed in public-demo responses."""
+    _enable_public_demo(monkeypatch)
+    with patch.object(web_server, "_safe_metrics", return_value=(88, "Low", None)), \
+         patch.object(web_server, "run_pipeline", return_value={
+             "review": "ok", "bugs": "none", "refactored": "code", "docs": "docs",
+             "health_score": 88, "risk_level": "Low",
+         }):
+        resp = client.post("/analyze", json=VALID_PAYLOAD)
+        text = resp.text
+        assert "CODENEXUS_API_KEY" not in text
+        assert "test-demo-key" not in text
+
+
+# ── Phase 3 Gap 2: Independent MCP /health endpoint test ──
+
+def test_mcp_health_endpoint():
+    """MCP server /health returns 200 and expected payload without API key."""
+    import mcp_server
+    from fastapi.testclient import TestClient
+
+    client = TestClient(mcp_server.app)
+    response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "online"
+    assert "engine" in data
+    assert "CodeNexus MCP" in data["engine"]
+
+
 def test_no_provider_call_on_auth_failure(client):
     """No provider call occurs when authentication fails."""
     resp = client.post("/analyze", json=VALID_PAYLOAD)
