@@ -11,10 +11,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi.testclient import TestClient
+from unittest.mock import patch
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-from web_server import app, CODENEXUS_API_KEY, API_KEY_ROUTES
+from web_server import app, CODENEXUS_API_KEY, API_KEY_ROUTES, PUBLIC_DEMO_MODE
 
 
 class TestAPIKeyAuthentication:
@@ -100,3 +101,41 @@ class TestAPIKeyRouteCoverage:
         public_routes = ["/"]
         for route in public_routes:
             assert route not in API_KEY_ROUTES, f"Route {route} should not be in API_KEY_ROUTES"
+
+
+class TestPublicDemoMode:
+    """Public-demo feature flag tests.
+
+    PUBLIC_DEMO_MODE defaults to "0" (off) so existing protected-route
+    behavior is preserved unless explicitly enabled via env var.
+    """
+
+    def setup_method(self):
+        self.client = TestClient(app)
+
+    def test_public_demo_defaults_off(self):
+        """PUBLIC_DEMO_MODE defaults to off (secure-by-default)."""
+        assert PUBLIC_DEMO_MODE is False
+
+    def test_public_demo_analyze_allowed_without_key(self, monkeypatch):
+        """When PUBLIC_DEMO_MODE=1, /analyze is reachable without an API key."""
+        monkeypatch.setattr("web_server.PUBLIC_DEMO_MODE", True)
+        import web_server as ws
+
+        ws._public_demo_limiter._count = 0
+
+        with patch.object(ws, "_safe_metrics", return_value=(88, "Low", None)):
+            with patch.object(ws, "run_pipeline", return_value={
+                "review": "ok", "bugs": "none", "refactored": "code", "docs": "docs",
+                "health_score": 88, "risk_level": "Low",
+            }):
+                resp = self.client.post("/analyze", json={
+                    "filename": "test.py", "language": "python", "content": "def foo(): pass",
+                })
+                assert resp.status_code == 200, resp.text
+
+    def test_public_demo_protected_routes_still_require_key(self, monkeypatch):
+        """/usage/summary and /health/providers remain protected in demo mode."""
+        monkeypatch.setattr("web_server.PUBLIC_DEMO_MODE", True)
+        assert self.client.post("/usage/summary").status_code == 401
+        assert self.client.get("/health/providers").status_code == 401
