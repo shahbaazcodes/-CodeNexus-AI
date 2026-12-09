@@ -2,41 +2,8 @@
 
 let lastAnalysis = null;
 
-// Session-scoped demo API key. Kept in session memory / sessionStorage only
-// (never localStorage, never embedded in HTML/JS/images/Git). Cleared when the
-// browser tab/session ends.
-let demoApiKey = sessionStorage.getItem('codenexus_api_key') || '';
-
 function apiKeyHeaders() {
-    const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-    if (demoApiKey) {
-        headers['X-API-Key'] = demoApiKey;
-    }
-    return headers;
-}
-
-function setDemoApiKey(key) {
-    demoApiKey = String(key ?? '').trim();
-    if (demoApiKey) {
-        sessionStorage.setItem('codenexus_api_key', demoApiKey);
-    } else {
-        sessionStorage.removeItem('codenexus_api_key');
-    }
-    updateApiKeyUI();
-}
-
-function clearDemoApiKey() {
-    setDemoApiKey('');
-}
-
-function updateApiKeyUI() {
-    const input = document.getElementById('api-key-input');
-    const status = document.getElementById('api-key-status');
-    if (input) input.value = demoApiKey ? '••••••••' : '';
-    if (status) {
-        status.textContent = demoApiKey ? 'API key set (this session only)' : 'No API key — AI analysis disabled';
-        status.className = demoApiKey ? 'api-key-set' : 'api-key-missing';
-    }
+    return { 'Content-Type': 'application/json', 'Accept': 'application/json' };
 }
 
 function escapeHtml(value) {
@@ -121,12 +88,6 @@ async function analyzeCode() {
 
     if (!content.trim()) {
         setText('review-output', 'Please paste some source code before starting analysis.');
-        switchTab('review');
-        return;
-    }
-
-    if (!demoApiKey) {
-        setText('review-output', 'Please enter your demo API key above before running analysis.');
         switchTab('review');
         return;
     }
@@ -218,12 +179,3 @@ async function downloadReport() {
 window.analyzeCode = analyzeCode;
 window.downloadReport = downloadReport;
 window.switchTab = switchTab;
-window.setDemoApiKey = setDemoApiKey;
-window.clearDemoApiKey = clearDemoApiKey;
-
-// Initialize API key UI state once the DOM is ready.
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', updateApiKeyUI);
-} else {
-    updateApiKeyUI();
-}
