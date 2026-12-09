@@ -863,3 +863,93 @@ def test_non_dict_cache_payload_causes_safe_miss(monkeypatch, fake_client, fake_
 @pytest.fixture
 def monkeypatch_cb(monkeypatch):
     return monkeypatch
+
+
+# ── Phase 3 Gap 1: Concurrent agent partial failure ──
+
+def test_run_pipeline_partial_failure_preserves_other_results(monkeypatch):
+    """When one agent raises, the other three complete and their results are preserved.
+
+    Verifies that `asyncio.gather(return_exceptions=True)` in `run_pipeline`
+    correctly isolates failures: a failing `docs_node` must not prevent
+    reviewer, bug_hunter, and refactor from returning their results.
+    """
+    async def _good_mcp(endpoint, payload):
+        return {"metrics": {}, "refactored_code": "def foo(): pass", "documented_code": "def foo(): pass"}
+
+    async def _good_llm(prompt, language, agent=None):
+        return f"OK-{agent}"
+
+    async def _boom_docs(state):
+        raise RuntimeError("documentation agent exploded")
+
+    monkeypatch.setattr(agents, "call_mcp", _good_mcp)
+    monkeypatch.setattr(agents, "call_llm", _good_llm)
+    monkeypatch.setattr(agents, "docs_node", _boom_docs)
+
+    result = asyncio.run(agents.run_pipeline("test.py", "python", "def foo(): pass"))
+
+    # The failed agent contributes an empty string.
+    assert result["docs"] == "", f"expected empty docs, got {result['docs']!r}"
+    # The other three agents completed successfully.
+    assert result["review"] == "OK-reviewer", f"expected reviewer result, got {result['review']!r}"
+    assert result["bugs"] == "OK-bug_hunter", f"expected bug_hunter result, got {result['bugs']!r}"
+    assert result["refactored"] == "OK-refactor", f"expected refactor result, got {result['refactored']!r}"
+
+def test_docker_images_run_as_non_root_and_no_secrets():
+    """Verify both codenexus-web-server and codenexus-mcp-core run as uid 1000
+    and do NOT embed .env / provider credentials in the image layers.
+
+    Uses live `docker image inspect` and `docker run --rm --entrypoint` checks.
+    Skips if docker is unavailable or images are not present locally.
+    """
+    import subprocess
+
+    web_image = "ghcr.io/shahbaazcodes/codenexus-web-server:7267df73d2771ee85fdef42e587d85212b0c6262"
+    mcp_image = "ghcr.io/shahbaazcodes/codenexus-mcp-core:e4f7e9c3888745246bef6804fd9589ad7a0d2e7e"
+
+    def _docker_available():
+        try:
+            r = subprocess.run(["docker", "version", "--format", "{{.Server.Version}}"],
+                               capture_output=True, text=True, timeout=15)
+            return r.returncode == 0
+        except Exception:
+            return False
+
+    def _image_present(image):
+        r = subprocess.run(["docker", "image", "inspect", image],
+                           capture_output=True, text=True, timeout=15)
+        return r.returncode == 0
+
+    def _config_user(image):
+        r = subprocess.run(["docker", "image", "inspect", image, "--format", "{{.Config.User}}"],
+                           capture_output=True, text=True, timeout=15)
+        return r.stdout.strip()
+
+    def _uid_of_user(image):
+        r = subprocess.run(["docker", "run", "--rm", "--entrypoint", "id", image],
+                           capture_output=True, text=True, timeout=60)
+        return r.stdout.strip()
+
+    def _has_dotenv(image):
+        r = subprocess.run(
+            ["docker", "run", "--rm", "--entrypoint", "sh", image, "-c",
+             'find / -maxdepth 4 \\( -name ".env" -o -name "*.env" \\)'],
+            capture_output=True, text=True, timeout=60,
+        )
+        return bool(r.stdout.strip())
+
+    if not _docker_available():
+        pytest.skip("docker daemon unavailable")
+    for image in (web_image, mcp_image):
+        if not _image_present(image):
+            pytest.skip(f"{image} not present locally")
+
+    assert _config_user(web_image) == "appuser", "web image Config.User should be appuser"
+    assert _config_user(mcp_image) == "appuser", "MCP image Config.User should be appuser"
+    assert _uid_of_user(web_image).startswith("uid=1000"), \
+        f"web image should run as uid 1000, got {_uid_of_user(web_image)!r}"
+    assert _uid_of_user(mcp_image).startswith("uid=1000"), \
+        f"MCP image should run as uid 1000, got {_uid_of_user(mcp_image)!r}"
+    assert not _has_dotenv(web_image), "web image should contain no .env files"
+    assert not _has_dotenv(mcp_image), "MCP image should contain no .env files"
