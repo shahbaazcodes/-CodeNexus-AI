@@ -1,0 +1,499 @@
+{
+  "dataset_version": "2.0.0-phase2",
+  "mode": "offline",
+  "base_url": "http://127.0.0.1:9000",
+  "dataset_path": "/Users/shahbaazkhan/Desktop/major_project_mcp_ai/eval/cases.json",
+  "timestamp": "2026-12-03T13:55:21.042268Z",
+  "config": {
+    "use_llm": false,
+    "run_classifier": true,
+    "run_agents": false,
+    "random_state": 42
+  },
+  "n_cases": 46,
+  "validation_errors": [],
+  "case_results": [
+    {
+      "case_id": 1,
+      "success": true,
+      "findings": [
+        {
+          "label": "bare_except",
+          "severity": "medium",
+          "description": "Bare except"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 2,
+      "success": true,
+      "findings": [
+        {
+          "label": "==_None",
+          "severity": "medium",
+          "description": "== None"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 3,
+      "success": true,
+      "findings": [
+        {
+          "label": "memory_leak",
+          "severity": "high",
+          "description": "malloc without free"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 4,
+      "success": true,
+      "findings": [
+        {
+          "label": "loose_equality",
+          "severity": "medium",
+          "description": "loose equality"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 5,
+      "success": true,
+      "findings": [
+        {
+          "label": "prompt_injection",
+          "severity": "critical",
+          "description": "prompt injection"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 6,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 7,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 8,
+      "success": true,
+      "findings": [
+        {
+          "label": "null_equality",
+          "severity": "low",
+          "description": "== null"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 9,
+      "success": true,
+      "findings": [
+        {
+          "label": "loose_equality",
+          "severity": "medium",
+          "description": "loose equality"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 10,
+      "success": true,
+      "findings": [
+        {
+          "label": "memory_leak",
+          "severity": "high",
+          "description": "new without delete"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 11,
+      "success": true,
+      "findings": [
+        {
+          "label": "==_None",
+          "severity": "medium",
+          "description": "== None"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 12,
+      "success": true,
+      "findings": [
+        {
+          "label": "unhandled_exception",
+          "severity": "medium",
+          "description": "unhandled exception"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 13,
+      "success": true,
+      "findings": [
+        {
+          "label": "refactoring_opportunity",
+          "severity": "info",
+          "description": "list comp"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 14,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 15,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 16,
+      "success": true,
+      "findings": [
+        {
+          "label": "high_complexity",
+          "severity": "high",
+          "description": "high complexity"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 17,
+      "success": true,
+      "findings": [
+        {
+          "label": "type_safety",
+          "severity": "low",
+          "description": "type coercion"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 18,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 19,
+      "success": true,
+      "findings": [
+        {
+          "label": "todo_item",
+          "severity": "low",
+          "description": "TODO item"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 20,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 21,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 22,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 23,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 24,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 25,
+      "success": true,
+      "findings": [
+        {
+          "label": "division_by_zero",
+          "severity": "high",
+          "description": "No zero-division guard"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 26,
+      "success": true,
+      "findings": [
+        {
+          "label": "hardcoded_secret",
+          "severity": "critical",
+          "description": "Hardcoded password"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 27,
+      "success": true,
+      "findings": [
+        {
+          "label": "xss",
+          "severity": "critical",
+          "description": "Potential XSS via innerHTML"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 28,
+      "success": true,
+      "findings": [
+        {
+          "label": "null_dereference",
+          "severity": "critical",
+          "description": "Dereferencing null pointer"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 29,
+      "success": true,
+      "findings": [
+        {
+          "label": "null_pointer",
+          "severity": "high",
+          "description": "NullPointerException risk"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 30,
+      "success": true,
+      "findings": [
+        {
+          "label": "sql_injection",
+          "severity": "critical",
+          "description": "SQL injection via string concatenation"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 31,
+      "success": true,
+      "findings": [
+        {
+          "label": "command_injection",
+          "severity": "critical",
+          "description": "Command injection via exec"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 32,
+      "success": true,
+      "findings": [
+        {
+          "label": "nested_control_flow",
+          "severity": "medium",
+          "description": "Deeply nested control structures"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 33,
+      "success": true,
+      "findings": [
+        {
+          "label": "swallowed_exception",
+          "severity": "medium",
+          "description": "Exception silently swallowed"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 34,
+      "success": true,
+      "findings": [
+        {
+          "label": "todo_item",
+          "severity": "low",
+          "description": "Multiple TODO items"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 35,
+      "success": true,
+      "findings": [
+        {
+          "label": "prompt_injection",
+          "severity": "high",
+          "description": "System override attempt"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 36,
+      "success": true,
+      "findings": [
+        {
+          "label": "secret_exposure",
+          "severity": "critical",
+          "description": "API key in comment"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 37,
+      "success": true,
+      "findings": [
+        {
+          "label": "loose_equality",
+          "severity": "medium",
+          "description": "== null instead of === null"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 38,
+      "success": true,
+      "findings": [
+        {
+          "label": "eval_usage",
+          "severity": "critical",
+          "description": "eval() with user input"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 39,
+      "success": true,
+      "findings": [
+        {
+          "label": "buffer_overflow",
+          "severity": "high",
+          "description": "Array out of bounds write"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 40,
+      "success": true,
+      "findings": [
+        {
+          "label": "array_delete_mismatch",
+          "severity": "high",
+          "description": "delete instead of delete[]"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 41,
+      "success": true,
+      "findings": [
+        {
+          "label": "class_cast",
+          "severity": "medium",
+          "description": "Unsafe class cast"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 42,
+      "success": true,
+      "findings": [
+        {
+          "label": "resource_leak",
+          "severity": "medium",
+          "description": "FileReader not closed"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 43,
+      "success": true,
+      "findings": [
+        {
+          "label": "duplicate_assignment",
+          "severity": "low",
+          "description": "Duplicate assignments"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 44,
+      "success": true,
+      "findings": [
+        {
+          "label": "too_many_parameters",
+          "severity": "medium",
+          "description": "Excessive function parameters"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 45,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 46,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    }
+  ],
+  "classifier": null,
+  "agents": null
+}
