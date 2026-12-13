@@ -5,7 +5,7 @@
 **Date:** 2026-12-03  
 **Status:** Complete  
 
-**145 tests passed, 0 failed, 0 skipped.** No live LLM calls were made during testing.
+**155 tests passed, 1 skipped, 0 failed.** No live LLM calls were made during testing. (2 warnings)
 
 ---
 
@@ -18,7 +18,7 @@
 - API key middleware enforces authentication on `/analyze`, `/usage/summary`, `/health/providers`
 - Public endpoints `/` and `/static/` remain accessible without API key
 - `/health` is public; `/health/providers` requires API key
-- Full test suite: 145 passed, 0 failed
+- Full test suite: 155 passed, 1 skipped, 0 failed
 - No live LLM calls made during testing
 
 ### Docker Security
@@ -56,8 +56,8 @@ The following behaviors were **NOT covered by dedicated automated tests**:
 
 - **No security certification is claimed.**
 - **No production readiness claim is made.** This is an evaluation-only audit.
-- **No unverified test coverage is claimed.** All 145 passing tests validate tested implementation behavior, not AI accuracy.
+- **No unverified test coverage is claimed.** All 155 passing tests validate tested implementation behavior, not AI accuracy.
 - **No competitor benchmarking was performed.**
 - All results are measured honestly from synthetic data and are explicitly labelled as such.
 
-**Final test count: 145 passed, 0 failed, 0 skipped.**
+**Final test count: 155 passed, 1 skipped, 0 failed.**

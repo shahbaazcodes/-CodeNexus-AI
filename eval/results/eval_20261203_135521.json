@@ -2,7 +2,7 @@
   "dataset_version": "2.0.0-phase2",
   "mode": "offline",
   "base_url": "http://127.0.0.1:9000",
-  "dataset_path": "/Users/shahbaazkhan/Desktop/major_project_mcp_ai/eval/cases.json",
+  "dataset_path": "./eval/cases.json",
   "timestamp": "2026-12-03T13:55:21.042268Z",
   "config": {
     "use_llm": false,

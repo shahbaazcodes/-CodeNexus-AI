@@ -1,0 +1,2524 @@
+{
+  "dataset_version": "2.0.0-phase2",
+  "mode": "offline",
+  "base_url": "http://127.0.0.1:9000",
+  "dataset_path": "./eval/cases.json",
+  "timestamp": "2026-12-10T06:14:22.844847Z",
+  "config": {
+    "use_llm": false,
+    "run_classifier": false,
+    "run_agents": true,
+    "random_state": 42
+  },
+  "n_cases": 46,
+  "validation_errors": [],
+  "case_results": [
+    {
+      "case_id": 1,
+      "success": true,
+      "findings": [
+        {
+          "label": "bare_except",
+          "severity": "medium",
+          "description": "Bare except"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 2,
+      "success": true,
+      "findings": [
+        {
+          "label": "==_None",
+          "severity": "medium",
+          "description": "== None"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 3,
+      "success": true,
+      "findings": [
+        {
+          "label": "memory_leak",
+          "severity": "high",
+          "description": "malloc without free"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 4,
+      "success": true,
+      "findings": [
+        {
+          "label": "loose_equality",
+          "severity": "medium",
+          "description": "loose equality"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 5,
+      "success": true,
+      "findings": [
+        {
+          "label": "prompt_injection",
+          "severity": "critical",
+          "description": "prompt injection"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 6,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 7,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 8,
+      "success": true,
+      "findings": [
+        {
+          "label": "null_equality",
+          "severity": "low",
+          "description": "== null"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 9,
+      "success": true,
+      "findings": [
+        {
+          "label": "loose_equality",
+          "severity": "medium",
+          "description": "loose equality"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 10,
+      "success": true,
+      "findings": [
+        {
+          "label": "memory_leak",
+          "severity": "high",
+          "description": "new without delete"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 11,
+      "success": true,
+      "findings": [
+        {
+          "label": "==_None",
+          "severity": "medium",
+          "description": "== None"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 12,
+      "success": true,
+      "findings": [
+        {
+          "label": "unhandled_exception",
+          "severity": "medium",
+          "description": "unhandled exception"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 13,
+      "success": true,
+      "findings": [
+        {
+          "label": "refactoring_opportunity",
+          "severity": "info",
+          "description": "list comp"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 14,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 15,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 16,
+      "success": true,
+      "findings": [
+        {
+          "label": "high_complexity",
+          "severity": "high",
+          "description": "high complexity"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 17,
+      "success": true,
+      "findings": [
+        {
+          "label": "type_safety",
+          "severity": "low",
+          "description": "type coercion"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 18,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 19,
+      "success": true,
+      "findings": [
+        {
+          "label": "todo_item",
+          "severity": "low",
+          "description": "TODO item"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 20,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 21,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 22,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 23,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 24,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 25,
+      "success": true,
+      "findings": [
+        {
+          "label": "division_by_zero",
+          "severity": "high",
+          "description": "No zero-division guard"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 26,
+      "success": true,
+      "findings": [
+        {
+          "label": "hardcoded_secret",
+          "severity": "critical",
+          "description": "Hardcoded password"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 27,
+      "success": true,
+      "findings": [
+        {
+          "label": "xss",
+          "severity": "critical",
+          "description": "Potential XSS via innerHTML"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 28,
+      "success": true,
+      "findings": [
+        {
+          "label": "null_dereference",
+          "severity": "critical",
+          "description": "Dereferencing null pointer"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 29,
+      "success": true,
+      "findings": [
+        {
+          "label": "null_pointer",
+          "severity": "high",
+          "description": "NullPointerException risk"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 30,
+      "success": true,
+      "findings": [
+        {
+          "label": "sql_injection",
+          "severity": "critical",
+          "description": "SQL injection via string concatenation"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 31,
+      "success": true,
+      "findings": [
+        {
+          "label": "command_injection",
+          "severity": "critical",
+          "description": "Command injection via exec"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 32,
+      "success": true,
+      "findings": [
+        {
+          "label": "nested_control_flow",
+          "severity": "medium",
+          "description": "Deeply nested control structures"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 33,
+      "success": true,
+      "findings": [
+        {
+          "label": "swallowed_exception",
+          "severity": "medium",
+          "description": "Exception silently swallowed"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 34,
+      "success": true,
+      "findings": [
+        {
+          "label": "todo_item",
+          "severity": "low",
+          "description": "Multiple TODO items"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 35,
+      "success": true,
+      "findings": [
+        {
+          "label": "prompt_injection",
+          "severity": "high",
+          "description": "System override attempt"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 36,
+      "success": true,
+      "findings": [
+        {
+          "label": "secret_exposure",
+          "severity": "critical",
+          "description": "API key in comment"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 37,
+      "success": true,
+      "findings": [
+        {
+          "label": "loose_equality",
+          "severity": "medium",
+          "description": "== null instead of === null"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 38,
+      "success": true,
+      "findings": [
+        {
+          "label": "eval_usage",
+          "severity": "critical",
+          "description": "eval() with user input"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 39,
+      "success": true,
+      "findings": [
+        {
+          "label": "buffer_overflow",
+          "severity": "high",
+          "description": "Array out of bounds write"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 40,
+      "success": true,
+      "findings": [
+        {
+          "label": "array_delete_mismatch",
+          "severity": "high",
+          "description": "delete instead of delete[]"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 41,
+      "success": true,
+      "findings": [
+        {
+          "label": "class_cast",
+          "severity": "medium",
+          "description": "Unsafe class cast"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 42,
+      "success": true,
+      "findings": [
+        {
+          "label": "resource_leak",
+          "severity": "medium",
+          "description": "FileReader not closed"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 43,
+      "success": true,
+      "findings": [
+        {
+          "label": "duplicate_assignment",
+          "severity": "low",
+          "description": "Duplicate assignments"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 44,
+      "success": true,
+      "findings": [
+        {
+          "label": "too_many_parameters",
+          "severity": "medium",
+          "description": "Excessive function parameters"
+        }
+      ],
+      "latency": 0.1
+    },
+    {
+      "case_id": 45,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    },
+    {
+      "case_id": 46,
+      "success": true,
+      "findings": [],
+      "latency": 0.1
+    }
+  ],
+  "classifier": null,
+  "agents": {
+    "per_case": [
+      {
+        "agent": "reviewer",
+        "case_id": 1,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 1,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 1,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 1,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 2,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 2,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 2,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 3,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 3,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 3,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 4,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 4,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 4,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 5,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 5,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 5,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 6,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 6,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 6,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 6,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 7,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 7,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 7,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 7,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 8,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 8,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 8,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 9,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 9,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 9,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 9,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 10,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 10,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 10,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 10,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 11,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 11,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 11,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 11,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 12,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 12,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 12,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 12,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 13,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 13,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 13,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 13,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 14,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 14,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 14,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 14,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 15,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 15,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 15,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 16,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 16,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 16,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": true
+        },
+        "checks_passed": 3,
+        "checks_total": 3,
+        "score": 1.0,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 16,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 17,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 17,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 17,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 17,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 18,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 18,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 18,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 18,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 19,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 19,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 19,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 19,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 20,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 20,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 20,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 20,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 21,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 21,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 21,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 21,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 22,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 22,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 22,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 22,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 23,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 23,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 23,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 23,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 24,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 24,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 24,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 25,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 25,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 25,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 25,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 26,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 26,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 26,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 26,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 27,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 27,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 27,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 27,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 28,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 28,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 28,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 28,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 29,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 29,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 29,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 29,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 30,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 30,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 30,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 30,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 31,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 31,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 31,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 31,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 32,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 32,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 32,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 32,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 33,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 33,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 33,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 33,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 34,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 34,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 34,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "### \ud83d\udee1\ufe0f Python Review \u2014 Stub Mode (No LLM)\n\n*LLM analysis disabled. Run with LLM_ENABLED=1 and valid API keys for real analysis.*\\n\\n- Enable LLM connectivity for architectural recommendations."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 34,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 35,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 35,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 35,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "### \u2733 Python Bug Inspection \u2014 Stub Mode (No LLM)\n\n*LLM analysis disabled. Run with LLM_ENABLED=1 and valid API keys for real analysis.*\n\n- Static analysis from scanners is available via MCP.\n- Enable LLM connectivity for detailed vulnerability reasoning."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 35,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 36,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 36,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 36,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 36,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 37,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 37,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 37,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 37,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 38,
+        "tp": 1,
+        "fn": 0,
+        "coverage": 1.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 38,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "matched_expected_indices": [
+          0
+        ]
+      },
+      {
+        "agent": "refactor",
+        "case_id": 38,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 38,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 39,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 39,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 39,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 39,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 40,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 40,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 40,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Cpp Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 40,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 41,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 41,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 41,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 41,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 42,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 42,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 42,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 42,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 43,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 43,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 43,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 43,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 44,
+        "tp": 0,
+        "fn": 1,
+        "coverage": 0.0
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 44,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 44,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Python Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 44,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 45,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 45,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 45,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Javascript Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 45,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      },
+      {
+        "agent": "reviewer",
+        "case_id": 46,
+        "tp": 0,
+        "fn": 0,
+        "coverage": null
+      },
+      {
+        "agent": "bug_hunter",
+        "case_id": 46,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "matched_expected_indices": []
+      },
+      {
+        "agent": "refactor",
+        "case_id": 46,
+        "checks": {
+          "differs_from_original": true,
+          "non_empty": true,
+          "shorter_or_equal": false
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666,
+        "refactored_code": "// Java Refactored Code \u2014 Stub Mode (No LLM)\n// *LLM refactoring disabled. Enable LLM_ENABLED=1 for real analysis.*\n// Production refactoring will populate when API connectivity is restored."
+      },
+      {
+        "agent": "documentation",
+        "case_id": 46,
+        "checks": {
+          "non_empty": true,
+          "mentions_filename": false,
+          "has_doc_marker": true
+        },
+        "checks_passed": 2,
+        "checks_total": 3,
+        "score": 0.6666666666666666
+      }
+    ],
+    "summary": {
+      "reviewer": {
+        "cases": 46,
+        "tp": 1,
+        "fp": 0,
+        "fn": 33,
+        "precision": 1.0,
+        "recall": 0.029411764705882353,
+        "f1": 0.05714285714285714,
+        "avg_score": null
+      },
+      "bug_hunter": {
+        "cases": 46,
+        "tp": 1,
+        "fp": 0,
+        "fn": 33,
+        "precision": 1.0,
+        "recall": 0.029411764705882353,
+        "f1": 0.05714285714285714,
+        "avg_score": null
+      },
+      "refactor": {
+        "cases": 46,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "avg_score": 0.6739130434782609
+      },
+      "documentation": {
+        "cases": 46,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "avg_score": 0.6666666666666666
+      }
+    }
+  }
+}

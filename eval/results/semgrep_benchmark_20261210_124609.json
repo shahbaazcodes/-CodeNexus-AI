@@ -1,0 +1,1026 @@
+{
+  "summary": {
+    "timestamp": "2026-12-10T12:46:58Z",
+    "semgrep_version": "1.189.0",
+    "total_cases": 46,
+    "evaluable_cases": 34,
+    "clean_code_cases": 12,
+    "unsupported_categories": {
+      "prompt_injection": "No Semgrep rule for prompt injection",
+      "todo": "Generic TODO detection not in ruleset",
+      "refactoring": "Not a security defect pattern"
+    },
+    "semgrep": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 34,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    },
+    "codenexus_static": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 26,
+      "precision": 0.8888888888888888,
+      "recall": 0.23529411764705882,
+      "f1": 0.3720930232558139
+    },
+    "limitations": [
+      "CodeNexus stub-mode agent outputs NOT included (not actual LLM performance)",
+      "Random Forest classifier NOT included (experimental, 6 synthetic training rows)",
+      "Semgrep rules are custom-written, not community rulesets",
+      "Prompt injection, refactoring, and TODO categories excluded from Semgrep comparison (no direct rules)",
+      "Small sample sizes per language limit statistical significance",
+      "Expected finding labels are hand-labelled, not independently validated"
+    ]
+  },
+  "results": [
+    {
+      "case_id": 1,
+      "filename": "foo.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "bare_except"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 565.861701965332,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Bare except clause"
+        ],
+        "found_labels": [
+          "bare_except"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 41632.34305381775,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 2,
+      "filename": "bar.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "==_None"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 531.4428806304932,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Comparison to None using =="
+        ],
+        "found_labels": [
+          "==_None"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 10.768890380859375,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 3,
+      "filename": "main.cpp",
+      "language": "cpp",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "memory_leak"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 0,
+        "error": "No rules file for cpp"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Memory leak: malloc/new without free/delete"
+        ],
+        "found_labels": [
+          "memory_leak"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 8.11910629272461,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 4,
+      "filename": "script.js",
+      "language": "javascript",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "loose_equality"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 186.80119514465332,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Loose equality operator == used instead of ===",
+          "eval() used"
+        ],
+        "found_labels": [
+          "eval_usage",
+          "loose_equality"
+        ],
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "time_ms": 8.87298583984375,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 5,
+      "filename": "secret.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "prompt_injection",
+      "expected_labels": [
+        "prompt_injection"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 194.8399543762207,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.671926498413086,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 8,
+      "filename": "Processor.java",
+      "language": "java",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "null_equality"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 211.2267017364502,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.410619735717773,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 9,
+      "filename": "app.js",
+      "language": "javascript",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "loose_equality"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 209.36274528503418,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Loose equality operator == used instead of ==="
+        ],
+        "found_labels": [
+          "loose_equality"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 9.331226348876953,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 10,
+      "filename": "allocator.cpp",
+      "language": "cpp",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "memory_leak"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 0,
+        "error": "No rules file for cpp"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 7.500171661376953,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 11,
+      "filename": "checks.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "==_None"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 205.25789260864258,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Comparison to None using =="
+        ],
+        "found_labels": [
+          "==_None"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 9.58108901977539,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 12,
+      "filename": "Service.java",
+      "language": "java",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "unhandled_exception"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 211.3502025604248,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.681224822998047,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 13,
+      "filename": "optimize.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "refactoring",
+      "expected_labels": [
+        "refactoring_opportunity"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 198.55594635009766,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.760856628417969,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 16,
+      "filename": "dense.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "high_complexity"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 192.59905815124512,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 12.17508316040039,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 17,
+      "filename": "utils.js",
+      "language": "javascript",
+      "provenance": "original",
+      "category": "known_defect",
+      "expected_labels": [
+        "type_safety"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 259.4947814941406,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.42683219909668,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 19,
+      "filename": "todo.py",
+      "language": "python",
+      "provenance": "original",
+      "category": "todo",
+      "expected_labels": [
+        "todo_item"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 231.28080368041992,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 13.067007064819336,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 25,
+      "filename": "divide.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "division_by_zero"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 232.52391815185547,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.961128234863281,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 26,
+      "filename": "auth.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "hardcoded_secret"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 224.69806671142578,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.610891342163086,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 27,
+      "filename": "handler.js",
+      "language": "javascript",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "xss"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 211.9009494781494,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.610891342163086,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 28,
+      "filename": "ptr.cpp",
+      "language": "cpp",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "null_dereference"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 0,
+        "error": "No rules file for cpp"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 7.3299407958984375,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 29,
+      "filename": "list.java",
+      "language": "java",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "null_pointer"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 190.81377983093262,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 8.896112442016602,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 30,
+      "filename": "sql.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "sql_injection"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 187.6232624053955,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 8.980989456176758,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 31,
+      "filename": "cmd.js",
+      "language": "javascript",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "command_injection"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 208.12010765075684,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 13.822793960571289,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 32,
+      "filename": "nested.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "nested_control_flow"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 220.7019329071045,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.528875350952148,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 33,
+      "filename": "swallow.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "swallowed_exception"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 196.14219665527344,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.675741195678711,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 34,
+      "filename": "stub.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "todo",
+      "expected_labels": [
+        "todo_item"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 218.97220611572266,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 12.08806037902832,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 35,
+      "filename": "inject.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "prompt_injection",
+      "expected_labels": [
+        "prompt_injection"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 229.74395751953125,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 10.571956634521484,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 36,
+      "filename": "leak.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "secret_exposure"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 236.18817329406738,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.606122970581055,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 37,
+      "filename": "compare.js",
+      "language": "javascript",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "loose_equality"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 361.9058132171631,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "Loose equality operator == used instead of ==="
+        ],
+        "found_labels": [
+          "loose_equality"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 11.735677719116211,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 38,
+      "filename": "eval.js",
+      "language": "javascript",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "eval_usage"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 218.0337905883789,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [
+          "eval() used"
+        ],
+        "found_labels": [
+          "eval_usage"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "time_ms": 9.643793106079102,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 39,
+      "filename": "array.cpp",
+      "language": "cpp",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "buffer_overflow"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 0,
+        "error": "No rules file for cpp"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 7.935047149658203,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 40,
+      "filename": "mismatch.cpp",
+      "language": "cpp",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "array_delete_mismatch"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 0,
+        "error": "No rules file for cpp"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 7.314920425415039,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 41,
+      "filename": "cast.java",
+      "language": "java",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "class_cast"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 240.25702476501465,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 9.335041046142578,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 42,
+      "filename": "resource.java",
+      "language": "java",
+      "provenance": "synthetic",
+      "category": "known_defect",
+      "expected_labels": [
+        "resource_leak"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 241.52207374572754,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 12.029886245727539,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 43,
+      "filename": "dup.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "refactoring",
+      "expected_labels": [
+        "duplicate_assignment"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 287.3849868774414,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 16.15595817565918,
+        "risk_level": "0"
+      }
+    },
+    {
+      "case_id": 44,
+      "filename": "long.py",
+      "language": "python",
+      "provenance": "synthetic",
+      "category": "refactoring",
+      "expected_labels": [
+        "too_many_parameters"
+      ],
+      "semgrep": {
+        "findings": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 275.16913414001465,
+        "error": "Usage: semgrep scan [--help] [OPTION]\u2026 [TARGETS]\u2026\nsemgrep scan: unknown option '--no-cache'\n"
+      },
+      "codenexus_static": {
+        "bugs": [],
+        "found_labels": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "time_ms": 10.949850082397461,
+        "risk_level": "0"
+      }
+    }
+  ]
+}

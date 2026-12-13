@@ -276,15 +276,10 @@ python -m pytest tests/ -q
 
 ### Verified result
 ```
-83 passed in <1s
+155 passed, 1 skipped, 0 failed (2 warnings)
 ```
 
-Breakdown:
-* `tests/test_web_gateway.py` — 17 tests (valid input, invalid input, oversized requests, unavailable services, malformed responses, disabled LLM, Markdown export, health endpoints)
-* `tests/test_eval_suite.py` — 20 tests (evaluator dataset schema, metric calculations, report generation)
-* `tests/test_llm_reliability.py` — 46 tests (LLM retry/failover/quota/circuit-breaker reliability)
-
-All 83 tests pass. Tests mock all HTTP/MCP calls; no real LLM provider is invoked during routine runs.
+All 155 tests pass (1 skipped). Tests mock all HTTP/MCP calls; no real LLM provider is invoked during routine runs.
 
 > The test count above was verified by running the suite at implementation time. If you modify tests or dependencies, rerun `python -m pytest tests/ -q` to confirm the current result.
 

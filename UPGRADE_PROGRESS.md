@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document contains the audit findings for the existing CodeNexus AI project located at `/Users/shahbaazkhan/Desktop/major_project_mcp_ai`. The project is a Python/FastAPI multi-agent code analysis system using LangGraph, MCP-style code-analysis services, Gemini/Groq LLMs, and a vanilla JS/HTML/CSS frontend.
+This document contains the audit findings for the existing CodeNexus AI project located at `./`. The project is a Python/FastAPI multi-agent code analysis system using LangGraph, MCP-style code-analysis services, Gemini/Groq LLMs, and a vanilla JS/HTML/CSS frontend.
 
 **⚠️ CRITICAL: Do not migrate the frontend to React or another framework. Preserve the current professional dark UI.**
 

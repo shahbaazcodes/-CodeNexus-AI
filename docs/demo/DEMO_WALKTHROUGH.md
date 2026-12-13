@@ -259,14 +259,14 @@ State these proactively — recruiters value honesty:
 
 Terminal 1 — MCP Core Engine:
 ```bash
-cd /Users/shahbaazkhan/Desktop/major_project_mcp_ai
+cd ./major_project_mcp_ai
 . venv/bin/activate
 uvicorn mcp_server:app --reload --port 8000
 ```
 
 Terminal 2 — Web Gateway:
 ```bash
-cd /Users/shahbaazkhan/Desktop/major_project_mcp_ai
+cd ./major_project_mcp_ai
 . venv/bin/activate
 python web_server.py   # serves on http://127.0.0.1:9000
 ```

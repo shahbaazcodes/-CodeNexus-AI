@@ -113,7 +113,7 @@ class TestReportGeneration:
         """Generated JSON report must have evaluation mode, timestamp, base URL."""
         results_dir = "eval/results"
         if os.path.isdir(results_dir):
-            files = [f for f in os.listdir(results_dir) if f.endswith(".json")]
+            files = sorted([f for f in os.listdir(results_dir) if f.endswith(".json")])
             if files:
                 with open(os.path.join(results_dir, files[0])) as f:
                     report = json.load(f)
@@ -125,7 +125,7 @@ class TestReportGeneration:
         """Generated Markdown report must have evaluation mode and summary."""
         results_dir = "eval/results"
         if os.path.isdir(results_dir):
-            files = [f for f in os.listdir(results_dir) if f.endswith(".md")]
+            files = sorted([f for f in os.listdir(results_dir) if f.endswith(".md")])
             if files:
                 with open(os.path.join(results_dir, files[0])) as f:
                     content = f.read()
