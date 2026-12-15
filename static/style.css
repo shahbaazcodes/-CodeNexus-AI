@@ -42,6 +42,11 @@ textarea:focus { border-color: #a855f7; }
 
 .placeholder-text { color: #71717a; font-size: 0.88rem; font-family: 'Fira Code', monospace; padding: 0.5rem; white-space: pre-wrap; line-height: 1.6; }
 .code-output { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #e4e4e7; white-space: pre-wrap; word-break: break-all; }
+.md-heading { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; color: #a855f7; margin: 1rem 0 0.4rem; }
+.md-heading:first-child { margin-top: 0; }
+.md-p { font-family: 'Inter', sans-serif; font-size: 0.88rem; color: #e4e4e7; margin: 0.5rem 0; line-height: 1.6; }
+strong { color: #fbbf24; }
+em { color: #a78bfa; }
 
 .health-badge { display: flex; align-items: center; gap: 0.5rem; color: #a855f7; font-size: 0.82rem; }
 #health-score-pill { background: #1e3a5f; padding: 0.2rem 0.6rem; border-radius: 10px; font-weight: 600; }

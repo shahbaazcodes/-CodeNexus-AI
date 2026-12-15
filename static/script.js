@@ -21,7 +21,11 @@ function markdownToHtml(value) {
         .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        .replace(/\n/g, '<br>');
+        .replace(/###\s(.+?)(?:\n|$)/g, '<h4 class="md-heading">$1</h4>')
+        .replace(/##\s(.+?)(?:\n|$)/g, '<h4 class="md-heading">$1</h4>')
+        .replace(/#\s(.+?)(?:\n|$)/g, '<h4 class="md-heading">$1</h4>')
+        .replace(/\n/g, '<br>')
+        .replace(/\\n/g, '<br>');
 }
 
 function renderSafeHtml(value) {
@@ -121,7 +125,7 @@ async function analyzeCode() {
         if (refactorElement) {
             refactorElement.innerHTML = renderRefactorDiff(content, result.refactored || content);
         }
-        setText('docs-output', result.docs || 'No documentation was returned.');
+        setSafeMarkdown('docs-output', result.docs || 'No documentation was returned.');
         setText('health-score-pill', `Score: ${result.health_score ?? result.metrics?.health_score ?? '--'}`);
         setText('risk-badge', `Risk: ${result.risk_level ?? result.metrics?.risk_level ?? '--'}`);
     } catch (error) {

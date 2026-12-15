@@ -255,6 +255,76 @@ def test_health_providers_endpoint(client):
     assert "redis" in data["providers"]
 
 
+# ── Markdown rendering helpers (mirror static/script.js:18-29) ──
+import re as _re
+
+
+def _markdown_to_html(value: str) -> str:
+    """Faithful Python port of script.js markdownToHtml."""
+    escaped = (
+        value.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&#039;")
+    )
+    escaped = _re.sub(r"\*\*\*(.+?)\*\*\*", r"<strong><em>\1</em></strong>", escaped)
+    escaped = _re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = _re.sub(r"\*(.+?)\*", r"<em>\1</em>", escaped)
+    escaped = _re.sub(r"###\s(.+?)(?:\n|$)", r'<h4 class="md-heading">\1</h4>', escaped)
+    escaped = _re.sub(r"##\s(.+?)(?:\n|$)", r'<h4 class="md-heading">\1</h4>', escaped)
+    escaped = _re.sub(r"#\s(.+?)(?:\n|$)", r'<h4 class="md-heading">\1</h4>', escaped)
+    # Remaining actual newlines -> <br>
+    escaped = escaped.replace("\n", "<br>")
+    # Literal backslash-n (two chars \ and n) -> <br>
+    escaped = escaped.replace("\\n", "<br>")
+    return escaped
+
+
+# ── Markdown rendering: headings ──
+def test_markdown_heading_rendering(client):
+    """Markdown headings (###, ##, #) must render as HTML headings."""
+    # Two newlines: heading consumes first, second becomes <br>
+    html = _markdown_to_html("### Python Review\n\nSome content")
+    assert '<h4 class="md-heading">Python Review</h4>' in html
+    assert "<br>" in html
+
+    html2 = _markdown_to_html("## Bug Analysis")
+    assert '<h4 class="md-heading">Bug Analysis</h4>' in html2
+
+    html3 = _markdown_to_html("# Docs Header")
+    assert '<h4 class="md-heading">Docs Header</h4>' in html3
+
+
+# ── Markdown rendering: bold and italic ──
+def test_markdown_emphasis_rendering(client):
+    """Bold (**) and italic (*) must render as HTML strong/em."""
+    html = _markdown_to_html("**bold text** and *italic text*")
+    assert "<strong>bold text</strong>" in html
+    assert "<em>italic text</em>" in html
+
+
+# ── Markdown rendering: HTML injection prevention ──
+def test_markdown_html_injection_prevention(client):
+    """User input containing <script> tags must be escaped, not executed."""
+    html = _markdown_to_html('<script>alert("xss")</script>')
+    assert "&lt;script&gt;" in html
+    assert "<script>" not in html
+    assert "&lt;/script&gt;" in html
+
+
+# ── Markdown rendering: actual newlines ──
+def test_markdown_newline_handling(client):
+    """Actual newline characters must become <br>."""
+    html = _markdown_to_html("line one\nline two")
+    assert html.count("<br>") >= 1
+
+
+# ── Markdown rendering: literal \n (two chars) ──
+def test_markdown_literal_backslash_n(client):
+    """Literal backslash-n sequences must become <br> (matches script.js \\\\n replace)."""
+    html = _markdown_to_html("line one\\nline two")
+    assert html.count("<br>") >= 1
 # ── Pipeline exception → graceful degradation, no retry ──
 def test_pipeline_exception_graceful_degradation(client):
     """When run_pipeline raises, the gateway returns 200 with unavailable
