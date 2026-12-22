@@ -38,8 +38,8 @@ class UsageSummary:
 
 
 DEFAULT_PRICING: Dict[str, Dict[str, float]] = {
-    "gemini-3.6-flash": {"input": 0.075, "output": 0.30},
-    "openai/gpt-oss-120b": {"input": 0.10, "output": 0.20},
+    "gemini-3.6-flash": {"input": 0.75, "output": 3.75},
+    "openai/gpt-oss-120b": {"input": 0.33, "output": 0.71},
 }
 
 
@@ -48,9 +48,12 @@ class UsageMeter:
 
     def __init__(self) -> None:
         self.enabled = os.getenv("AI_USAGE_LIMIT_ENABLED", "1") == "1"
-        self.max_requests_per_session = int(os.getenv("AI_MAX_REQUESTS_PER_SESSION", "50"))
-        self.max_estimated_cost_per_session = float(os.getenv("AI_MAX_ESTIMATED_COST_PER_SESSION", "1.00"))
-        self.max_tokens_per_request = int(os.getenv("AI_MAX_TOKENS_PER_REQUEST", "0"))
+        max_requests = int(os.getenv("AI_MAX_REQUESTS_PER_SESSION", "50"))
+        max_cost = float(os.getenv("AI_MAX_ESTIMATED_COST_PER_SESSION", "1.00"))
+        max_tokens = int(os.getenv("AI_MAX_TOKENS_PER_REQUEST", "0"))
+        self.max_requests_per_session = max_requests if max_requests > 0 else None
+        self.max_estimated_cost_per_session = max_cost if max_cost > 0 else None
+        self.max_tokens_per_request = max_tokens if max_tokens > 0 else None
 
         self._records: list = []
         self._total_requests = 0
@@ -59,26 +62,54 @@ class UsageMeter:
         self._total_tokens = 0
         self._estimated_cost_usd = 0.0
         self._reserved_requests = 0
+        self._reservation_costs: Dict[int, list] = {}
         self._last_recorded_provider: Optional[str] = None
 
     def _load_pricing_from_env(self) -> Dict[str, Dict[str, float]]:
-        pricing = dict(DEFAULT_PRICING)
-        for model in list(pricing.keys()):
+        pricing = {model: rates.copy() for model, rates in DEFAULT_PRICING.items()}
+        configured_models = {
+            os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
+            os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+        }
+        for model in set(pricing) | configured_models:
+            rates = pricing.setdefault(model, {})
             env_slug = model.replace("-", "_").replace(".", "_").replace("/", "_").upper()
-            inp_env = os.getenv(f"AI_PRICE_{env_slug}_INPUT")
-            out_env = os.getenv(f"AI_PRICE_{env_slug}_OUTPUT")
+            inp_env = os.getenv(f"AI_PRICE_INPUT_{env_slug}") or os.getenv(
+                f"AI_PRICE_{env_slug}_INPUT"
+            )
+            out_env = os.getenv(f"AI_PRICE_OUTPUT_{env_slug}") or os.getenv(
+                f"AI_PRICE_{env_slug}_OUTPUT"
+            )
             if inp_env:
-                pricing[model]["input"] = float(inp_env)
+                rates["input"] = float(inp_env)
             if out_env:
-                pricing[model]["output"] = float(out_env)
+                rates["output"] = float(out_env)
         return pricing
+
+    def _models_for_limits(self) -> list:
+        return [
+            os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
+            os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+        ]
+
+    def _estimated_max_cost(self, input_tokens: int, output_tokens: int) -> Optional[float]:
+        costs = []
+        for model in self._models_for_limits():
+            rates = self._load_pricing_from_env().get(model)
+            if rates is None or "input" not in rates or "output" not in rates:
+                return None
+            costs.append(
+                (input_tokens / 1_000_000) * rates["input"]
+                + (output_tokens / 1_000_000) * rates["output"]
+            )
+        return max(costs, default=0.0)
 
     def _price_for(self, model: str, is_output: bool) -> float:
         pricing = self._load_pricing_from_env()
         rates = pricing.get(model)
         if not rates:
             return 0.0
-        return rates["output"] if is_output else rates["input"]
+        return rates.get("output" if is_output else "input", 0.0)
     def estimate_cost(self, model: str, input_tokens: int = 0, output_tokens: int = 0) -> Tuple[float, float, float]:
         inp_rate = self._price_for(model, False)
         out_rate = self._price_for(model, True)
@@ -95,9 +126,18 @@ class UsageMeter:
         if self.max_requests_per_session is not None and (self._total_requests + self._reserved_requests) >= self.max_requests_per_session:
             return "max_requests_per_session"
         if self.max_estimated_cost_per_session is not None:
-            next_cost = (estimated_input_tokens / 1_000_000) * self._price_for("gemini-3.6-flash", False) + \
-                        (estimated_output_tokens / 1_000_000) * self._price_for("gemini-3.6-flash", True)
-            if self._estimated_cost_usd + next_cost > self.max_estimated_cost_per_session:
+            next_cost = self._estimated_max_cost(
+                estimated_input_tokens, estimated_output_tokens
+            )
+            if next_cost is None:
+                return "pricing_unconfigured"
+            reserved_cost = sum(
+                cost for costs in self._reservation_costs.values() for cost in costs
+            )
+            if (
+                self._estimated_cost_usd + reserved_cost + next_cost
+                > self.max_estimated_cost_per_session
+            ):
                 return "max_estimated_cost_per_session"
         return None
 
@@ -143,6 +183,7 @@ class UsageMeter:
         self._total_tokens = 0
         self._estimated_cost_usd = 0.0
         self._reserved_requests = 0
+        self._reservation_costs.clear()
         self._last_recorded_provider = None
 
     def _can_acquire_slot(self, est_input: int, est_output: int) -> Optional[str]:
@@ -153,9 +194,16 @@ class UsageMeter:
         if self.max_requests_per_session is not None and (self._total_requests + self._reserved_requests) >= self.max_requests_per_session:
             return "max_requests_per_session"
         if self.max_estimated_cost_per_session is not None:
-            next_cost = (est_input / 1_000_000) * self._price_for("gemini-3.6-flash", False) + \
-                        (est_output / 1_000_000) * self._price_for("gemini-3.6-flash", True)
-            if self._estimated_cost_usd + next_cost > self.max_estimated_cost_per_session:
+            next_cost = self._estimated_max_cost(est_input, est_output)
+            if next_cost is None:
+                return "pricing_unconfigured"
+            reserved_cost = sum(
+                cost for costs in self._reservation_costs.values() for cost in costs
+            )
+            if (
+                self._estimated_cost_usd + reserved_cost + next_cost
+                > self.max_estimated_cost_per_session
+            ):
                 return "max_estimated_cost_per_session"
         return None
 
@@ -163,7 +211,28 @@ class UsageMeter:
         if self._can_acquire_slot(estimated_input_tokens, estimated_output_tokens) is not None:
             return False
         self._reserved_requests += 1
+        task = asyncio.current_task()
+        task_key = id(task) if task is not None else 0
+        estimated_cost = self._estimated_max_cost(
+            estimated_input_tokens, estimated_output_tokens
+        )
+        self._reservation_costs.setdefault(task_key, []).append(estimated_cost or 0.0)
         return True
+
+    def _finish_reservation(self) -> None:
+        task = asyncio.current_task()
+        task_key = id(task) if task is not None else 0
+        reservation_key = task_key
+        if not self._reservation_costs.get(reservation_key):
+            reservation_key = next(
+                (key for key, costs in self._reservation_costs.items() if costs),
+                task_key,
+            )
+        reservations = self._reservation_costs.get(reservation_key)
+        if reservations:
+            reservations.pop()
+            if not reservations:
+                self._reservation_costs.pop(reservation_key, None)
 
     async def commit(self) -> None:
         """Finalize a reservation after a successful provider call.
@@ -174,11 +243,13 @@ class UsageMeter:
         """
         if self._reserved_requests > 0:
             self._reserved_requests -= 1
+            self._finish_reservation()
 
     async def release(self) -> None:
         """Release a reserved slot without recording usage (provider call failed)."""
         if self._reserved_requests > 0:
             self._reserved_requests -= 1
+            self._finish_reservation()
 
     def __repr__(self) -> str:
         return (f"UsageMeter(enabled={self.enabled}, max_requests={self.max_requests_per_session}, "

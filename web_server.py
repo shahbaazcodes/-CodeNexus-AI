@@ -6,18 +6,19 @@ formats, safe provider timeouts, single bounded repair, resilient quarantine,
 and health endpoints that separate application health from optional provider
 availability.
 
-Phase 3 LLM reliability behaviour (agents.py) is preserved unchanged:
-LLM_ENABLED=0 / LLM_STUB=1, bounded retries, Groq fallback, no caching of
-failures, no fabricated findings, Redis crash-safe.
+LLM provider routing retains bounded retries, Groq fallback, and cache safety.
+With LLM_ENABLED=0 or LLM_STUB=1, agents use deterministic MCP/AST analysis
+without provider calls.
 """
 import os
 import json
+import logging
 import re
 import secrets
 import time
 import httpx
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -27,12 +28,14 @@ from agents import run_pipeline, LLM_ENABLED, LLM_STUB
 from usage_meter import usage_meter  # usage metering & cost guard
 
 app = FastAPI(title="CodeNexus AI — Web Gateway", version="2.1.0")
+logger = logging.getLogger(__name__)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 # ─── Configuration ──────────────────────────────────────────────────────
 MCP_BASE = os.getenv("MCP_BASE", "http://127.0.0.1:8000").rstrip("/")
+MCP_API_KEY = os.getenv("MCP_API_KEY", "").strip()
 QUARANTINE_PATH = Path(os.getenv("QUARANTINE_PATH", "logs/quarantine.jsonl"))
 
 SUPPORTED_LANGUAGES = {
@@ -140,6 +143,12 @@ async def _api_key_middleware(request: Request, call_next):
 
 
 SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+UNKNOWN_AGENT_PROVIDERS = {
+    "reviewer": "unknown",
+    "bug_hunter": "unknown",
+    "refactor": "unknown",
+    "documentation": "unknown",
+}
 
 # ─── Quarantine (resilient, minimal metadata) ───────────────────────────
 class QuarantineStore:
@@ -241,9 +250,22 @@ class AgentAnalysisResponse(BaseModel):
     bugs: str
     refactored: str
     docs: str
-    health_score: int
+    health_score: Optional[int]
     risk_level: str
     metrics: Optional[CodeMetrics] = None
+    analysis_status: str = "complete"
+    agent_providers: Dict[
+        str, Literal["gemini", "groq", "deterministic", "unknown"]
+    ] = Field(default_factory=lambda: dict(UNKNOWN_AGENT_PROVIDERS))
+    refactor_explanation: str = "No refactoring explanation was returned."
+
+    @field_validator("agent_providers")
+    @classmethod
+    def _validate_agent_providers(cls, value: Dict[str, str]) -> Dict[str, str]:
+        required = {"reviewer", "bug_hunter", "refactor", "documentation"}
+        if set(value) != required:
+            raise ValueError("agent_providers must identify all four analysis agents")
+        return value
 
     @model_validator(mode="after")
     def _check_fields(self) -> "AgentAnalysisResponse":
@@ -251,7 +273,14 @@ class AgentAnalysisResponse(BaseModel):
             value = getattr(self, field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"field '{field}' must be a non-empty string")
-        if not isinstance(self.health_score, int) or not (0 <= self.health_score <= 100):
+        if self.analysis_status not in {"complete", "degraded"}:
+            raise ValueError("field 'analysis_status' must be 'complete' or 'degraded'")
+        if self.health_score is None:
+            if self.analysis_status != "degraded" or self.metrics is not None:
+                raise ValueError(
+                    "field 'health_score' may be unavailable only for degraded analysis"
+                )
+        elif not isinstance(self.health_score, int) or not (0 <= self.health_score <= 100):
             raise ValueError("field 'health_score' must be an integer 0-100")
         if not isinstance(self.risk_level, str) or not self.risk_level.strip():
             raise ValueError("field 'risk_level' must be a non-empty string")
@@ -270,8 +299,12 @@ class ExportRequest(BaseModel):
     bugs: str = ""
     refactored: str = ""
     docs: str = ""
-    health_score: int = Field(default=85, ge=0, le=100)
+    health_score: Optional[int] = Field(default=85, ge=0, le=100)
     risk_level: str = Field(default="Low")
+    agent_providers: Dict[
+        str, Literal["gemini", "groq", "deterministic", "unknown"]
+    ] = Field(default_factory=dict)
+    refactor_explanation: str = ""
 
     @field_validator("filename")
     @classmethod
@@ -325,35 +358,22 @@ def _error_response(status_code: int, code: str, message: str) -> HTTPException:
 
 
 async def _safe_metrics(mcp_payload: Dict[str, Any]) -> tuple:
-    """Call MCP /code/metrics with a bounded timeout; never leak internals.
-
-    Returns (health_score, risk_level, metrics_or_None). On any failure
-    falls back to safe defaults so the gateway stays online.
-    """
-    health_score = 88
-    risk_level = "Low"
-    metrics: Optional[CodeMetrics] = None
+    """Call MCP /code/metrics with a bounded timeout and honest failure values."""
     try:
         async with httpx.AsyncClient(timeout=MCP_TIMEOUT) as client:
             resp = await client.post(
                 f"{MCP_BASE}/code/metrics",
                 json=mcp_payload,
+                headers={"Authorization": f"Bearer {MCP_API_KEY}"} if MCP_API_KEY else {},
             )
-        if resp.status_code == 200:
-            data = resp.json()
-            health_score = int(data.get("health_score", 88))
-            risk_level = str(data.get("risk_level", "Low"))
-            try:
-                metrics = CodeMetrics.model_validate(data)
-            except Exception:
-                metrics = None
-    except httpx.TimeoutException:
-        pass
-    except httpx.HTTPError:
-        pass
-    except Exception:
-        pass
-    return health_score, risk_level, metrics
+        if resp.status_code != 200:
+            logger.warning("MCP /code/metrics returned HTTP %s", resp.status_code)
+            return None, "Unknown", None
+        metrics = CodeMetrics.model_validate(resp.json())
+        return metrics.health_score, metrics.risk_level, metrics
+    except Exception as exc:
+        logger.warning("MCP /code/metrics unavailable (%s)", type(exc).__name__)
+        return None, "Unknown", None
 
 
 def _validate_pipeline_output(raw: Any) -> AgentAnalysisResponse:
@@ -482,31 +502,28 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
 
     # LangGraph pipeline: invoke exactly once; never retry on exception.
     raw: Any = None
-    pipeline_error: Optional[str] = None
     try:
         raw = await run_pipeline(
-            payload.filename, payload.language, payload.content
+            payload.filename,
+            payload.language,
+            payload.content,
+            metrics.model_dump(exclude_none=True) if metrics is not None else None,
         )
     except Exception as exc:
-        pipeline_error = f"{type(exc).__name__}: {exc}"
-
-    # If pipeline raised — degrade gracefully, do NOT retry.
-    if pipeline_error is not None:
+        logger.error("LangGraph pipeline failed (%s)", type(exc).__name__)
         quarantine.record(
             code="PIPELINE_ERROR",
-            message=pipeline_error,
+            message=f"LangGraph pipeline failed ({type(exc).__name__})",
         )
-        result = AgentAnalysisResponse(
-            review="### ⚠️ Review Unavailable\n\nPipeline execution failed.",
-            bugs="### ⚠️ Bug Analysis Unavailable\n\nPipeline execution failed.",
-            refactored=payload.content,
-            docs=payload.content,
-            health_score=health_score,
-            risk_level=risk_level,
-        )
-        if metrics is not None:
-            result.metrics = metrics
-        return result
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "error": {
+                    "code": "PIPELINE_EXECUTION_FAILED",
+                    "message": "Analysis did not complete. Please retry.",
+                }
+            },
+        ) from exc
 
     # Pipeline returned — now validate output type.
     # At most one repair attempt for malformed (non-dict) output.
@@ -526,8 +543,8 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
                 raw = repaired
                 repair_attempted = True
             # else: fall through to 422 below
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("LangGraph output repair failed (%s)", type(exc).__name__)
 
     # If after repair attempt, raw is still not a dict, return 422.
     if not isinstance(raw, dict):
@@ -541,6 +558,27 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
             detail={"error": {"code": "INVALID_PIPELINE_OUTPUT",
                               "message": "Analysis pipeline returned invalid structured output. "
                                       "Please retry with a simpler code sample."}},
+        )
+
+    if raw.get("agent_errors"):
+        errors = raw["agent_errors"]
+        failed_agents = (
+                                      ",".join(sorted(errors))
+                                      if isinstance(errors, dict)
+                                      else "unknown"
+        )
+        quarantine.record(
+                                      code="AGENT_EXECUTION_FAILED",
+                                      message=f"One or more analysis agents failed ({failed_agents})",
+        )
+        raise HTTPException(
+                                      status_code=502,
+                                      detail={
+                                          "error": {
+                                              "code": "AGENT_EXECUTION_FAILED",
+                                              "message": "One or more analysis agents failed; results are incomplete.",
+                                          }
+                                      },
         )
 
     # Check for missing required fields in dict output — return 422 if any are missing.
@@ -565,6 +603,7 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
     # The pipeline returns review, bugs, refactored, docs; we add health_score
     # and risk_level from the MCP metrics call.
     if metrics is not None:
+        analysis_status = raw.get("analysis_status", "complete")
         result = AgentAnalysisResponse(
             review=raw.get("review"),
             bugs=raw.get("bugs"),
@@ -573,6 +612,11 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
             health_score=metrics.health_score,
             risk_level=metrics.risk_level,
             metrics=metrics,
+            analysis_status=analysis_status,
+            agent_providers=raw.get("agent_providers") or dict(UNKNOWN_AGENT_PROVIDERS),
+            refactor_explanation=raw.get(
+                "refactor_explanation", "No refactoring explanation was returned."
+            ),
         )
     else:
         result = AgentAnalysisResponse(
@@ -582,11 +626,21 @@ async def analyze_code(payload: CodeInput) -> AgentAnalysisResponse:
             docs=raw.get("docs", payload.content),
             health_score=health_score,
             risk_level=risk_level,
+            analysis_status="degraded",
+            agent_providers=raw.get("agent_providers") or dict(UNKNOWN_AGENT_PROVIDERS),
+            refactor_explanation=raw.get(
+                "refactor_explanation", "No refactoring explanation was returned."
+            ),
         )
 
     # Validate the complete structured output at the API boundary.
+    # FastAPI validates the response against response_model when returning,
+    # so an explicit roundtrip model_validate is unnecessary and can drop
+    # fields (e.g. analysis_status, agent_providers) from the serialized
+    # response due to serialization behavior differences.
     try:
-        result = AgentAnalysisResponse.model_validate(result.model_dump())
+        # Perform a validation check only (does not replace the result).
+        AgentAnalysisResponse.model_validate(result.model_dump())
     except ValidationError as exc:
         # Log only field locations and error types, never model output or source code.
         issues = [
@@ -615,14 +669,27 @@ async def export_markdown(payload: ExportRequest) -> Dict[str, str]:
     fence_lang = payload.language
     if fence_lang == "c++":
         fence_lang = "cpp"
+    health_score_display = (
+        f"{payload.health_score}/100"
+        if payload.health_score is not None
+        else "Unavailable"
+    )
 
     md = (
         f"# 🛡️ CodeNexus AI — Code Audit Report\n\n"
         f"**Filename:** `{payload.filename}`\n"
         f"**Language:** `{language_display}`\n"
-        f"**Code Health Score:** `{payload.health_score}/100`\n"
+        f"**Code Health Score:** `{health_score_display}`\n"
         f"**ML Risk Level:** `{payload.risk_level}`\n\n"
-        f"---\n\n"
+        + (
+            "**Agent providers:** "
+            + ", ".join(
+                f"{agent}: {provider}"
+                for agent, provider in sorted(payload.agent_providers.items())
+            )
+            + "\n\n"
+        )
+        + f"---\n\n"
         f"## 🔍 Architecture & Performance Review\n\n"
         f"{payload.review or 'No issues identified.'}\n\n"
         f"---\n\n"
@@ -630,6 +697,7 @@ async def export_markdown(payload: ExportRequest) -> Dict[str, str]:
         f"{payload.bugs or 'No bugs detected.'}\n\n"
         f"---\n\n"
         f"## ⚡ Production Refactored Code\n\n"
+        f"{payload.refactor_explanation}\n\n"
         f"```{fence_lang}\n{payload.refactored or payload.content}\n```\n\n"
         f"---\n\n"
         f"## 📄 Documented Implementation\n\n"
