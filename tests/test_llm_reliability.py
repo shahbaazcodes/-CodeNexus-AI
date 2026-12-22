@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import hashlib
 import json
@@ -190,6 +191,22 @@ def test_llm_stub_deterministic_offline(monkeypatch, fake_client):
     assert fake_client.calls == [], "stub mode must not call the network"
 
 
+def test_mcp_client_sends_shared_bearer_key(monkeypatch, fake_client):
+    monkeypatch.setattr(agents, "MCP_API_KEY", "test-mcp-shared-key")
+
+    result = asyncio.run(
+        agents.call_mcp(
+            "metrics",
+            {"filename": "sample.py", "content": "value = 1", "language": "python"},
+        )
+    )
+
+    assert result
+    assert fake_client.calls[0][1] == {
+        "Authorization": "Bearer test-mcp-shared-key",
+    }
+
+
 # ── Requirement 3: Gemini primary works, no Groq fallback ──
 def test_gemini_primary_no_groq_fallback(monkeypatch, fake_client):
     _set_llm_mode(monkeypatch, enabled=True, stub=False)
@@ -212,6 +229,72 @@ def test_groq_fallback_when_gemini_fails(monkeypatch, fake_client):
     groq_calls = [c for c in fake_client.calls if _is_groq_url(c[0])]
     assert len(gemini_calls) == 1, "only primary gemini attempted (no wasted quota on fallback model)"
     assert len(groq_calls) == 1, "groq fallback invoked after gemini failure"
+
+
+def test_provider_result_reports_gemini_success(monkeypatch, fake_client):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False)
+    fake_client.responses = [_make_gemini_response("grounded review")]
+
+    result = asyncio.run(
+        agents.call_llm_with_provenance("review this code", "python", "reviewer")
+    )
+
+    assert result is not None
+    assert result.text == "grounded review"
+    assert result.provider == "gemini"
+    assert result.cached is False
+
+
+def test_provider_result_reports_groq_fallback(monkeypatch, fake_client):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False)
+    fake_client.responses = [
+        _FakeResponse(401),
+        _make_groq_response("fallback review"),
+    ]
+
+    result = asyncio.run(
+        agents.call_llm_with_provenance("review this code", "python", "reviewer")
+    )
+
+    assert result is not None
+    assert result.text == "fallback review"
+    assert result.provider == "groq"
+
+
+def test_no_provider_result_when_credentials_are_unavailable(monkeypatch, fake_client):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False, gemini_key="", groq_key="")
+
+    result = asyncio.run(
+        agents.call_llm_with_provenance("review this code", "python", "reviewer")
+    )
+
+    assert result is None
+    assert fake_client.calls == []
+
+
+def test_invalid_provider_credentials_are_not_reported_as_success(monkeypatch, fake_client):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False)
+    monkeypatch.setattr(agents, "GROQ_MAX_RETRIES", 0)
+    fake_client.responses = [_FakeResponse(401), _FakeResponse(403)]
+
+    result = asyncio.run(
+        agents.call_llm_with_provenance("review this code", "python", "reviewer")
+    )
+
+    assert result is None
+    assert len(fake_client.calls) == 2
+    assert usage_meter._reserved_requests == 0
+
+
+def test_groq_error_logs_never_include_credentials(monkeypatch, fake_client, capsys):
+    _set_llm_mode(
+        monkeypatch, enabled=True, stub=False, gemini_key="", groq_key="test-groq-secret"
+    )
+    fake_client.side_effect = RuntimeError("Authorization: Bearer test-groq-secret")
+
+    asyncio.run(agents.call_groq("review this code", agent="reviewer"))
+
+    assert "test-groq-secret" not in capsys.readouterr().out
 
 
 # ── Requirement 4: Transient 429 retried to bounded success, then cached ──
@@ -692,7 +775,17 @@ def test_prompt_change_produces_cache_miss(monkeypatch, fake_client, fake_redis)
     _set_llm_mode(monkeypatch, enabled=True, stub=False)
     fake, calls = fake_redis
     key_a = _expected_cache_key("reviewer", "python", "prompt A")
-    fake.setex(key_a, 86400, json.dumps({"response": "cached A", "provider_provenance": {}}))
+    fake.setex(
+        key_a,
+        86400,
+        json.dumps({
+            "response": "cached A",
+            "provider_provenance": {
+                "provider": "gemini",
+                "model": agents.PRIMARY_MODEL,
+            },
+        }),
+    )
 
     # Prompt A is a cache hit.
     result_a = asyncio.run(agents.call_llm("prompt A", "python", agent="reviewer"))
@@ -752,7 +845,10 @@ def test_changing_primary_model_invalidates_cache_entry(monkeypatch, fake_client
     fake, calls = fake_redis
 
     key_before = _expected_cache_key("reviewer", "python", "review this code")
-    fake.setex(key_before, 86400, json.dumps({"response": "old model result", "provider_provenance": {}}))
+    fake.setex(key_before, 86400, json.dumps({
+        "response": "old model result",
+        "provider_provenance": {"provider": "gemini", "model": agents.PRIMARY_MODEL},
+    }))
 
     # Old model -> cache hit, no LLM call.
     fake_client.responses = []
@@ -774,7 +870,10 @@ def test_changing_groq_model_invalidates_cache_entry(monkeypatch, fake_client, f
     fake, calls = fake_redis
 
     key_before = _expected_cache_key("reviewer", "python", "review this code")
-    fake.setex(key_before, 86400, json.dumps({"response": "old groq result", "provider_provenance": {}}))
+    fake.setex(key_before, 86400, json.dumps({
+        "response": "old groq result",
+        "provider_provenance": {"provider": "gemini", "model": agents.PRIMARY_MODEL},
+    }))
 
     fake_client.responses = []
     result_old = asyncio.run(agents.call_llm("review this code", "python", agent="reviewer"))
@@ -794,7 +893,10 @@ def test_changing_prompt_content_invalidates_cache_entry(monkeypatch, fake_clien
     fake, calls = fake_redis
 
     key_a = _expected_cache_key("reviewer", "python", "prompt A")
-    fake.setex(key_a, 86400, json.dumps({"response": "cached A", "provider_provenance": {}}))
+    fake.setex(key_a, 86400, json.dumps({
+        "response": "cached A",
+        "provider_provenance": {"provider": "gemini", "model": agents.PRIMARY_MODEL},
+    }))
 
     result_a = asyncio.run(agents.call_llm("prompt A", "python", agent="reviewer"))
     assert result_a == "cached A"
@@ -870,31 +972,181 @@ def monkeypatch_cb(monkeypatch):
 def test_run_pipeline_partial_failure_preserves_other_results(monkeypatch):
     """When one agent raises, the other three complete and their results are preserved.
 
-    Verifies that `asyncio.gather(return_exceptions=True)` in `run_pipeline`
-    correctly isolates failures: a failing `docs_node` must not prevent
-    reviewer, bug_hunter, and refactor from returning their results.
+    Verifies that the parallel LangGraph branches isolate failures: a failing
+    documentation node must not overwrite the other agents' results.
     """
     async def _good_mcp(endpoint, payload):
         return {"metrics": {}, "refactored_code": "def foo(): pass", "documented_code": "def foo(): pass"}
 
     async def _good_llm(prompt, language, agent=None):
-        return f"OK-{agent}"
+        response = (
+            json.dumps({
+                "code": "def foo(): pass",
+                "explanation": "No changes were necessary.",
+            })
+            if agent == "refactor"
+            else f"OK-{agent}"
+        )
+        return agents.LLMProviderResult(response, "gemini")
 
     async def _boom_docs(state):
         raise RuntimeError("documentation agent exploded")
 
     monkeypatch.setattr(agents, "call_mcp", _good_mcp)
-    monkeypatch.setattr(agents, "call_llm", _good_llm)
+    monkeypatch.setattr(agents, "call_llm_with_provenance", _good_llm)
     monkeypatch.setattr(agents, "docs_node", _boom_docs)
 
     result = asyncio.run(agents.run_pipeline("test.py", "python", "def foo(): pass"))
 
-    # The failed agent contributes an empty string.
+    # The failed agent is explicitly recorded and does not erase peer results.
     assert result["docs"] == "", f"expected empty docs, got {result['docs']!r}"
+    assert result["agent_errors"] == {"docs": "RuntimeError"}
+    assert result["analysis_status"] == "degraded"
     # The other three agents completed successfully.
     assert result["review"] == "OK-reviewer", f"expected reviewer result, got {result['review']!r}"
     assert result["bugs"] == "OK-bug_hunter", f"expected bug_hunter result, got {result['bugs']!r}"
-    assert result["refactored"] == "OK-refactor", f"expected refactor result, got {result['refactored']!r}"
+    assert result["refactored"] == "def foo(): pass"
+    assert result["refactor_explanation"] == "No changes were necessary."
+
+
+def test_all_agents_use_mcp_context_and_report_successful_provider(monkeypatch):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False)
+    metrics = {
+        "cyclomatic_complexity": 3,
+        "line_count": 8,
+        "health_score": 91,
+        "risk_level": "Low",
+    }
+
+    async def fake_mcp(endpoint, payload):
+        responses = {
+            "metrics": metrics,
+            "analyze": {"metrics": metrics, "issues": ["function process has branching"]},
+            "find_bugs": {"bugs": ["line 2 compares a value to None"]},
+            "refactor": {
+                "refactored_code": "def process(value):\n    return value is None\n"
+            },
+            "document": {"documented_code": payload["content"]},
+        }
+        return responses.get(endpoint)
+
+    seen_prompts = {}
+
+    async def fake_provider(prompt, language="", agent="agent"):
+        seen_prompts[agent] = prompt
+        text = (
+            json.dumps({
+                "code": "def process(value):\n    return value is None\n",
+                "explanation": "Use identity comparison for None.",
+            })
+            if agent == "refactor"
+            else f"Provider analysis for {agent}."
+        )
+        return agents.LLMProviderResult(text, "gemini")
+
+    monkeypatch.setattr(agents, "call_mcp", fake_mcp)
+    monkeypatch.setattr(agents, "call_llm_with_provenance", fake_provider)
+    source = (
+        "def process(value):\n"
+        "    if value == None:\n"
+        "        return True\n"
+        "    return False\n"
+    )
+
+    result = asyncio.run(agents.run_pipeline("sample.py", "python", source, metrics))
+
+    assert result["analysis_status"] == "complete"
+    assert result["agent_providers"] == {
+        "reviewer": "gemini",
+        "bug_hunter": "gemini",
+        "refactor": "gemini",
+        "documentation": "gemini",
+    }
+    assert all(result[key] for key in ("review", "bugs", "refactored", "docs"))
+    assert '"health_score": 91' in seen_prompts["reviewer"]
+    assert "function process has branching" in seen_prompts["reviewer"]
+    assert "compares a value to None" in seen_prompts["bug_hunter"]
+    assert result["refactor_explanation"] == "Use identity comparison for None."
+    assert all(source in prompt for prompt in seen_prompts.values())
+
+
+def test_all_agents_use_deterministic_fallback_when_providers_fail(monkeypatch):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False)
+    metrics = {
+        "cyclomatic_complexity": 2,
+        "line_count": 5,
+        "health_score": 76,
+        "risk_level": "Medium",
+    }
+
+    async def fake_mcp(endpoint, payload):
+        if endpoint == "metrics":
+            return metrics
+        if endpoint == "analyze":
+            return {"metrics": metrics, "issues": ["None equality detected"]}
+        if endpoint == "find_bugs":
+            return {"bugs": ["None equality detected"]}
+        if endpoint == "refactor":
+            return {"refactored_code": "not valid Python ("}
+        if endpoint == "document":
+            return {"documented_code": payload["content"]}
+        return None
+
+    async def unavailable_provider(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(agents, "call_mcp", fake_mcp)
+    monkeypatch.setattr(agents, "call_llm_with_provenance", unavailable_provider)
+    source = (
+        "def process(value):\n"
+        "    if value == None:\n"
+        "        return True\n"
+        "    return False\n"
+    )
+
+    result = asyncio.run(agents.run_pipeline("sample.py", "python", source, metrics))
+
+    assert result["analysis_status"] == "complete"
+    assert set(result["agent_providers"].values()) == {"deterministic"}
+    assert "Health score:** 76/100" in result["review"]
+    assert "None" in result["bugs"]
+    assert "value is None" in result["refactored"]
+    assert "`== None` comparisons to `is None`" in result["refactor_explanation"]
+    ast.parse(result["refactored"])
+    assert "process(value)" in result["docs"]
+    for key in ("review", "bugs", "refactored", "docs"):
+        assert "LLM analysis disabled" not in result[key]
+        assert "LLM refactoring disabled" not in result[key]
+        assert "LLM documentation disabled" not in result[key]
+        assert "no LLM provider was called" not in result[key]
+
+
+def test_mcp_failure_uses_local_fallback_without_fabricated_metrics(monkeypatch):
+    _set_llm_mode(monkeypatch, enabled=True, stub=False)
+
+    async def no_mcp(endpoint, payload):
+        return None
+
+    async def unavailable_provider(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(agents, "call_mcp", no_mcp)
+    monkeypatch.setattr(agents, "call_llm_with_provenance", unavailable_provider)
+    source = (
+        "def process(value):\n"
+        "    if value == None:\n"
+        "        return True\n"
+        "    return False\n"
+    )
+
+    result = asyncio.run(agents.run_pipeline("sample.py", "python", source))
+
+    assert result["analysis_status"] == "degraded"
+    assert set(result["agent_providers"].values()) == {"deterministic"}
+    assert "Health score:** Unavailable" in result["review"]
+    assert "value is None" in result["refactored"]
+    assert all(result[key] for key in ("review", "bugs", "refactored", "docs"))
+
 
 def test_docker_images_run_as_non_root_and_no_secrets():
     """Verify both codenexus-web-server and codenexus-mcp-core run as uid 1000
