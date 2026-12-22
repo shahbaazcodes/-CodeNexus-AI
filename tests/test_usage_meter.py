@@ -101,6 +101,10 @@ def fake_client(monkeypatch):
 def _reset_usage_meter():
     """Reset the singleton usage meter before each test."""
     usage_meter.reset()
+    usage_meter.max_requests_per_session = None
+    usage_meter.max_estimated_cost_per_session = None
+    usage_meter.max_tokens_per_request = None
+    usage_meter.enabled = True
     # Reset the shared circuit breaker so tests don't leak OPEN state.
     agents.gemini_circuit_breaker.state = agents.gemini_circuit_breaker.CLOSED
     agents.gemini_circuit_breaker._consecutive_failures = 0
@@ -159,21 +163,21 @@ def test_groq_usage_extraction_from_usage_block(monkeypatch, fake_client):
 def test_estimated_cost_calculation_input_and_output_separate():
     """Cost is calculated per-million-token, input and output separately."""
     usage_meter.reset()
-    # GEMINI_3_6_FLASH: input $0.075/1M, output $0.30/1M
+    # Current Gemini 3.6 Flash list rates: $0.75 input / $3.75 output per 1M.
     input_cost, output_cost, total_cost = usage_meter.estimate_cost(
         "gemini-3.6-flash", input_tokens=1_000_000, output_tokens=1_000_000
     )
-    assert input_cost == 0.075
-    assert output_cost == 0.30
-    assert total_cost == 0.375
+    assert input_cost == 0.75
+    assert output_cost == 3.75
+    assert total_cost == 4.5
 
     # Partial tokens scale linearly.
     input_cost, output_cost, total_cost = usage_meter.estimate_cost(
         "gemini-3.6-flash", input_tokens=500_000, output_tokens=250_000
     )
-    assert input_cost == 0.0375
-    assert output_cost == 0.075
-    assert total_cost == pytest.approx(0.1125)
+    assert input_cost == 0.375
+    assert output_cost == 0.9375
+    assert total_cost == pytest.approx(1.3125)
 
 
 def test_estimated_cost_missing_pricing_yields_zero_labelled_estimate():
@@ -185,6 +189,48 @@ def test_estimated_cost_missing_pricing_yields_zero_labelled_estimate():
     assert input_cost == 0.0
     assert output_cost == 0.0
     assert total_cost == 0.0
+
+
+def test_cost_guard_uses_current_models_and_fails_closed_without_pricing(monkeypatch):
+    usage_meter.reset()
+    usage_meter.enabled = True
+    usage_meter.max_estimated_cost_per_session = 1.0
+    monkeypatch.setenv("GEMINI_MODEL", "custom-gemini")
+    monkeypatch.setenv("GROQ_MODEL", "custom-groq")
+    monkeypatch.setenv("AI_PRICE_INPUT_CUSTOM_GEMINI", "2")
+    monkeypatch.setenv("AI_PRICE_OUTPUT_CUSTOM_GEMINI", "4")
+    monkeypatch.setenv("AI_PRICE_INPUT_CUSTOM_GROQ", "1")
+    monkeypatch.setenv("AI_PRICE_OUTPUT_CUSTOM_GROQ", "3")
+
+    estimate = usage_meter._estimated_max_cost(1_000_000, 1_000_000)
+    assert estimate == 6.0
+    assert usage_meter.check_limits(1_000_000, 1_000_000) == "max_estimated_cost_per_session"
+
+    monkeypatch.delenv("AI_PRICE_OUTPUT_CUSTOM_GROQ")
+    assert usage_meter.check_limits(1, 1) == "pricing_unconfigured"
+
+
+def test_concurrent_cost_reservations_consume_estimated_budget(monkeypatch):
+    usage_meter.reset()
+    usage_meter.enabled = True
+    usage_meter.max_requests_per_session = None
+    usage_meter.max_estimated_cost_per_session = 0.01
+    usage_meter.max_tokens_per_request = None
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.6-flash")
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    monkeypatch.setenv("AI_PRICE_INPUT_GEMINI_3_6_FLASH", "0.75")
+    monkeypatch.setenv("AI_PRICE_OUTPUT_GEMINI_3_6_FLASH", "3.75")
+    monkeypatch.setenv("AI_PRICE_INPUT_GROQ_GPT_OSS_120B", "0.33")
+    monkeypatch.setenv("AI_PRICE_OUTPUT_GROQ_GPT_OSS_120B", "0.71")
+
+    async def reserve_twice():
+        first = await usage_meter.reserve(1_000, 2_048)
+        second = await usage_meter.reserve(1_000, 2_048)
+        await usage_meter.release()
+        after_release = await usage_meter.reserve(1_000, 2_048)
+        return first, second, after_release
+
+    assert asyncio.run(reserve_twice()) == (True, False, True)
 
 
 # ── 4. Request limit enforcement ──
@@ -219,7 +265,7 @@ def test_estimated_cost_limit_enforcement():
 
     # Record usage whose estimated cost exceeds the limit.
     usage_meter.record_usage("gemini", "gemini-3.6-flash", 1_000_000, 1_000_000)
-    # input $0.075 + output $0.30 = $0.375 > $0.001 -> limit reached.
+    # input $0.75 + output $3.75 = $4.50 > $0.001 -> limit reached.
     reason = usage_meter.check_limits(estimated_input_tokens=0, estimated_output_tokens=0)
     assert reason == "max_estimated_cost_per_session"
     summary = usage_meter.get_summary()
@@ -402,6 +448,20 @@ def test_usage_meter_enabled_by_default():
     assert u.enabled is True
 
 
+def test_zero_limits_mean_unlimited(monkeypatch):
+    from usage_meter import UsageMeter
+    monkeypatch.setenv("AI_MAX_REQUESTS_PER_SESSION", "0")
+    monkeypatch.setenv("AI_MAX_ESTIMATED_COST_PER_SESSION", "0")
+    monkeypatch.setenv("AI_MAX_TOKENS_PER_REQUEST", "0")
+
+    meter = UsageMeter()
+
+    assert meter.max_requests_per_session is None
+    assert meter.max_estimated_cost_per_session is None
+    assert meter.max_tokens_per_request is None
+    assert meter.check_limits(estimated_input_tokens=1_000_000) is None
+
+
 def test_usage_meter_disabled_via_env():
     """AI_USAGE_LIMIT_ENABLED=0 disables the usage guard entirely."""
     from usage_meter import UsageMeter
@@ -415,8 +475,9 @@ def test_usage_meter_disabled_via_env():
     ok2 = asyncio.run(u.reserve(estimated_input_tokens=10000000, estimated_output_tokens=0))
     assert ok1 is True
     assert ok2 is True
-    u.release()
-    u.release()
+    asyncio.run(u.release())
+    asyncio.run(u.release())
+    assert u._reserved_requests == 0
 
 
 def test_usage_meter_enabled_blocks_excess_tokens():
