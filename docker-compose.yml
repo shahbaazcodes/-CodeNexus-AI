@@ -16,10 +16,10 @@ services:
       dockerfile: Dockerfile.mcp
     ports:
       - "8000:8000"
-    # MCP_BASE is not required by the MCP service itself; it is provided here
-    # only for documentation/debugging. No secrets are mounted.
+    # MCP analysis endpoints require a shared key, supplied at runtime.
     environment:
       - MCP_BASE=http://0.0.0.0:8000
+      - MCP_API_KEY=${MCP_API_KEY:?Set MCP_API_KEY to a strong shared local secret}
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
       interval: 30s
@@ -36,14 +36,36 @@ services:
     environment:
       # Reach MCP through Compose service-name DNS, not 127.0.0.1.
       - MCP_BASE=http://mcp-server:8000
+      - MCP_API_KEY=${MCP_API_KEY:?Set MCP_API_KEY to the same strong shared local secret}
       # Redis via Compose service-name DNS; not exposed to the host.
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      # Stub mode by default: no live LLM calls, no API keys required.
-      - LLM_STUB=1
-      - LLM_ENABLED=0
+      # Stub mode by default: no live LLM calls or provider API keys required.
+      - LLM_STUB=${LLM_STUB:-1}
+      - LLM_ENABLED=${LLM_ENABLED:-0}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.6-flash}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-120b}
+      - GEMINI_MAX_OUTPUT_TOKENS=${GEMINI_MAX_OUTPUT_TOKENS:-2048}
+      - GROQ_MAX_OUTPUT_TOKENS=${GROQ_MAX_OUTPUT_TOKENS:-2048}
+      - GEMINI_MAX_RETRIES=${GEMINI_MAX_RETRIES:-3}
+      - GROQ_MAX_RETRIES=${GROQ_MAX_RETRIES:-3}
+      - GEMINI_TIMEOUT=${GEMINI_TIMEOUT:-15}
+      - GROQ_TIMEOUT=${GROQ_TIMEOUT:-15}
+      - AI_USAGE_LIMIT_ENABLED=${AI_USAGE_LIMIT_ENABLED:-1}
+      - AI_MAX_REQUESTS_PER_SESSION=${AI_MAX_REQUESTS_PER_SESSION:-50}
+      - AI_MAX_ESTIMATED_COST_PER_SESSION=${AI_MAX_ESTIMATED_COST_PER_SESSION:-1.00}
+      - AI_MAX_TOKENS_PER_REQUEST=${AI_MAX_TOKENS_PER_REQUEST:-4000}
+      - AI_PRICE_INPUT_GEMINI_3_6_FLASH=${AI_PRICE_INPUT_GEMINI_3_6_FLASH:-0.75}
+      - AI_PRICE_OUTPUT_GEMINI_3_6_FLASH=${AI_PRICE_OUTPUT_GEMINI_3_6_FLASH:-3.75}
+      - AI_PRICE_INPUT_GROQ_GPT_OSS_120B=${AI_PRICE_INPUT_GROQ_GPT_OSS_120B:-0.33}
+      - AI_PRICE_OUTPUT_GROQ_GPT_OSS_120B=${AI_PRICE_OUTPUT_GROQ_GPT_OSS_120B:-0.71}
       - MCP_TIMEOUT=5.0
       - QUARANTINE_PATH=/app/logs/quarantine.jsonl
+      # Public-demo: /analyze open without API key when enabled.
+      - PUBLIC_DEMO_MODE=${PUBLIC_DEMO_MODE:-0}
+      - CODENEXUS_API_KEY=${CODENEXUS_API_KEY:-demo_key_12345}
     depends_on:
       mcp-server:
         condition: service_healthy

@@ -24,6 +24,18 @@ param registryToken string
 @secure()
 param codenexusApiKey string
 
+@description('Shared API key for Web Gateway to MCP Core requests (secure string)')
+@secure()
+param mcpApiKey string
+
+@description('Gemini provider API key (secure string)')
+@secure()
+param geminiApiKey string
+
+@description('Groq provider API key (secure string)')
+@secure()
+param groqApiKey string
+
 @description('Web Gateway container name')
 param webContainerName string = 'web-gateway'
 
@@ -43,7 +55,7 @@ resource env 'Microsoft.App/managedEnvironments@2024-03-01' = {
   properties: {}
 }
 
-// MCP Core Container App (internal, no public ingress)
+// MCP Core public URL is protected by MCP_API_KEY on all /code endpoints.
 resource mcpCore 'Microsoft.App/containerApps@2024-03-01' = {
   name: 'codenexus-mcp-core'
   location: location
@@ -51,7 +63,7 @@ resource mcpCore 'Microsoft.App/containerApps@2024-03-01' = {
     environmentId: env.id
     configuration: {
       ingress: {
-        external: false
+        external: true
         targetPort: mcpContainerPort
       }
       activeRevisionsMode: 'Single'
@@ -66,6 +78,10 @@ resource mcpCore 'Microsoft.App/containerApps@2024-03-01' = {
         {
           name: 'ghcr-credentials'
           value: registryToken
+        }
+        {
+          name: 'mcp-api-key'
+          value: mcpApiKey
         }
       ]
     }
@@ -86,6 +102,10 @@ resource mcpCore 'Microsoft.App/containerApps@2024-03-01' = {
             {
               name: 'MCP_BASE'
               value: 'http://0.0.0.0:8000'
+            }
+            {
+              name: 'MCP_API_KEY'
+              secretRef: 'mcp-api-key'
             }
             {
               name: 'LLM_STUB'
@@ -138,6 +158,18 @@ resource webGateway 'Microsoft.App/containerApps@2024-03-01' = {
           name: 'ghcr-credentials'
           value: registryToken
         }
+        {
+          name: 'mcp-api-key'
+          value: mcpApiKey
+        }
+        {
+          name: 'gemini-api-key'
+          value: geminiApiKey
+        }
+        {
+          name: 'groq-api-key'
+          value: groqApiKey
+        }
       ]
     }
     template: {
@@ -156,7 +188,11 @@ resource webGateway 'Microsoft.App/containerApps@2024-03-01' = {
           env: [
             {
               name: 'MCP_BASE'
-              value: format('http://codenexus-mcp-core.{0}:8000', reference(env.id, '2024-03-01', 'Full').properties.defaultDomain)
+              value: format('https://codenexus-mcp-core.{0}', reference(env.id, '2024-03-01', 'Full').properties.defaultDomain)
+            }
+            {
+              name: 'MCP_API_KEY'
+              secretRef: 'mcp-api-key'
             }
             {
               name: 'CODENEXUS_API_KEY'
@@ -164,11 +200,27 @@ resource webGateway 'Microsoft.App/containerApps@2024-03-01' = {
             }
             {
               name: 'LLM_STUB'
-              value: '1'
+              value: '0'
             }
             {
               name: 'LLM_ENABLED'
-              value: '0'
+              value: '1'
+            }
+            {
+              name: 'GEMINI_MODEL'
+              value: 'gemini-2.5-flash'
+            }
+            {
+              name: 'GROQ_MODEL'
+              value: 'openai/gpt-oss-120b'
+            }
+            {
+              name: 'AI_PRICE_INPUT_GEMINI_2_5_FLASH'
+              value: '0.30'
+            }
+            {
+              name: 'AI_PRICE_OUTPUT_GEMINI_2_5_FLASH'
+              value: '2.50'
             }
             {
               name: 'MCP_TIMEOUT'
