@@ -1,5 +1,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background-color: #0b0b0e; color: #ffffff; font-family: 'Inter', sans-serif; height: 100vh; overflow: hidden; }
+html { font-size: 15px; }
+body { background-color: #0b0b0e; color: #e4e4e7; font-family: 'Inter', sans-serif; height: 100vh; overflow: hidden; font-size: 0.93rem; line-height: 1.6; }
 .container { display: flex; flex-direction: column; height: 100vh; padding: 1.25rem 2rem; }
 .header { text-align: center; margin-bottom: 1rem; }
 
@@ -40,13 +41,32 @@ textarea:focus { border-color: #a855f7; }
 .tab-pane { position: relative; display: none !important; height: 100%; }
 .tab-pane.active { display: block !important; }
 
-.placeholder-text { color: #71717a; font-size: 0.88rem; font-family: 'Fira Code', monospace; padding: 0.5rem; white-space: pre-wrap; line-height: 1.6; }
-.code-output { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #e4e4e7; white-space: pre-wrap; word-break: break-all; }
-.md-heading { font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; color: #a855f7; margin: 1rem 0 0.4rem; }
+.placeholder-text { color: #a1a1aa; font-size: 0.93rem; font-family: 'Inter', sans-serif; padding: 1rem; white-space: pre-wrap; line-height: 1.6; }
+.provider-status { color: #a1a1aa; font-size: 0.78rem; font-family: 'Fira Code', monospace; margin-bottom: 0.75rem; }
+.provider-explanation { color: #d4d4d8; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem; }
+.code-output { font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #22c55e; white-space: pre-wrap; word-break: break-word; overflow-x: auto; background: #09090b; border: 1px solid #27272a; border-radius: 6px; padding: 1rem; }
+.md-heading { font-family: 'Inter', sans-serif; font-weight: 600; color: #a855f7; margin: 1.25rem 0 0.5rem; line-height: 1.3; }
 .md-heading:first-child { margin-top: 0; }
-.md-p { font-family: 'Inter', sans-serif; font-size: 0.88rem; color: #e4e4e7; margin: 0.5rem 0; line-height: 1.6; }
-strong { color: #fbbf24; }
-em { color: #a78bfa; }
+.md-h1 { font-size: 1.5rem; border-bottom: 2px solid #27272a; padding-bottom: 0.5rem; }
+.md-h2 { font-size: 1.25rem; border-bottom: 1px solid #27272a; padding-bottom: 0.4rem; }
+.md-h3 { font-size: 1.1rem; }
+.md-h4 { font-size: 1rem; }
+.md-p { font-family: 'Inter', sans-serif; font-size: 0.93rem; color: #e4e4e7; margin: 0 0 1rem; line-height: 1.6; }
+.md-ul, .md-ol { margin: 0 0 1rem 1.5rem; padding: 0; line-height: 1.6; }
+.md-ul li, .md-ol li { margin-bottom: 0.5rem; }
+strong { color: #fbbf24; font-weight: 600; }
+em { color: #a78bfa; font-style: italic; }
+code { font-family: 'Fira Code', monospace; font-size: 0.88rem; color: #a855f7; background: #181820; border: 1px solid #27272a; border-radius: 4px; padding: 0.15rem 0.4rem; }
+pre code { padding: 1rem; display: block; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid #3f3f46; padding: 0.6rem 0.8rem; text-align: left; }
+th { background: #181820; color: #a855f7; font-weight: 600; }
+.truncate-wrap { overflow-x: auto; }
+.blockquote { border-left: 4px solid #a855f7; margin: 1rem 0; padding: 0.5rem 1rem; color: #a1a1aa; font-style: italic; }
+.warning, .recommendation, .finding { margin: 1rem 0; padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid #3f3f46; }
+.warning { background: #451a03; border-color: #f59e0b; color: #fbbf24; }
+.recommendation { background: #1e3a5f; border-color: #a855f7; color: #e4e4e7; }
+.finding { background: #1a2e1a; border-color: #22c55e; color: #4ade80; }
 
 .health-badge { display: flex; align-items: center; gap: 0.5rem; color: #a855f7; font-size: 0.82rem; }
 #health-score-pill { background: #1e3a5f; padding: 0.2rem 0.6rem; border-radius: 10px; font-weight: 600; }
