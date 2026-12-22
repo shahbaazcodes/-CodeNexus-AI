@@ -66,6 +66,7 @@
                 </div>
                 <div class="output-wrapper">
                     <div id="tab-review" class="tab-pane active">
+                        <p id="provider-review" class="provider-status">Provider: --</p>
                         <div id="loader-review" class="loading-overlay hidden">
                             <div class="circular-loader"></div>
                             <p class="loader-text">Analyzing Code &amp; Architecture...</p>
@@ -73,6 +74,7 @@
                         <div id="review-output" class="placeholder-text">Click "⚡ Initiate Analysis" to trigger multi-agent inspection...</div>
                     </div>
                     <div id="tab-bugs" class="tab-pane">
+                        <p id="provider-bugs" class="provider-status">Provider: --</p>
                         <div id="loader-bugs" class="loading-overlay hidden">
                             <div class="circular-loader"></div>
                             <p class="loader-text">Hunting Bugs &amp; Vulnerabilities...</p>
@@ -80,6 +82,8 @@
                         <div id="bugs-output" class="placeholder-text">Bug analysis results will appear here...</div>
                     </div>
                     <div id="tab-refactor" class="tab-pane">
+                        <p id="provider-refactor" class="provider-status">Provider: --</p>
+                        <p id="refactor-explanation" class="provider-explanation"></p>
                         <div id="loader-refactor" class="loading-overlay hidden">
                             <div class="circular-loader"></div>
                             <p class="loader-text">Refactoring Code Structure...</p>
@@ -87,6 +91,7 @@
                         <pre id="refactor-output" class="code-output">Refactored code will appear here...</pre>
                     </div>
                     <div id="tab-docs" class="tab-pane">
+                        <p id="provider-docs" class="provider-status">Provider: --</p>
                         <div id="loader-docs" class="loading-overlay hidden">
                             <div class="circular-loader"></div>
                             <p class="loader-text">Generating Inline Documentation...</p>

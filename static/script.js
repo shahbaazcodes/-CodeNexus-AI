@@ -16,19 +16,101 @@ function escapeHtml(value) {
 }
 
 function markdownToHtml(value) {
-    const escaped = escapeHtml(value);
-    return escaped
-        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        .replace(/###\s(.+?)(?:\n|$)/g, '<h4 class="md-heading">$1</h4>')
-        .replace(/##\s(.+?)(?:\n|$)/g, '<h4 class="md-heading">$1</h4>')
-        .replace(/#\s(.+?)(?:\n|$)/g, '<h4 class="md-heading">$1</h4>')
-        .replace(/\n/g, '<br>')
-        .replace(/\\n/g, '<br>');
+    const text = String(value ?? '');
+
+    if (!text.trim()) return '<div class="md-empty">No content available.</div>';
+
+    // Escape everything first so LLM output is never inserted as raw HTML.
+    let html = escapeHtml(text);
+
+    // Fenced code blocks (```lang ... ```) must be processed before inline code.
+    html = html.replace(/```([\w+-]*)\n([\s\S]*?)```/g, function(match, lang, code) {
+        const escapedCode = escapeHtml(code.trim());
+        const langClass = lang ? ' language-' + lang : '';
+        return '<div class="code-block-wrapper"><pre><code class="code-output' + langClass + '">' + escapedCode + '</code></pre></div>';
+    });
+
+    // Inline code (`...`) — process after fenced blocks are handled.
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    // Tables: detect pipe-delimited rows
+    const lines = html.split('\n');
+    const outLines = [];
+    let inTable = false;
+    let tableRows = [];
+
+    function flushTable() {
+        if (tableRows.length === 0) return '';
+        let t = '<table><thead><tr>';
+        const headerCells = tableRows[0].split('|').map(function(c) { return c.trim(); });
+        headerCells.forEach(function(cell) { t += '<th>' + escapeHtml(cell) + '</th>'; });
+        t += '</tr></thead><tbody>';
+        for (var r = 1; r < tableRows.length; r++) {
+            const cells = tableRows[r].split('|').map(function(c) { return c.trim(); });
+            t += '<tr>';
+            cells.forEach(function(cell) { t += '<td>' + escapeHtml(cell) + '</td>'; });
+            t += '</tr>';
+        }
+        t += '</tbody></table>';
+        tableRows = [];
+        return t;
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const isTableRow = /^\s*\|/.test(line) || /\|$/.test(line);
+        const isSeparator = /^\s*\|?\s*:?-{3,}:?\s*(\|?\s*:?-{3,}:?\s*)*$/.test(line);
+
+        if (isTableRow && !isSeparator) {
+            if (!inTable) { inTable = true; tableRows = []; }
+            tableRows.push(line);
+        } else {
+            if (inTable) {
+                outLines.push(flushTable());
+                inTable = false;
+            }
+            outLines.push(line);
+        }
+    }
+    if (inTable) outLines.push(flushTable());
+    html = outLines.join('\n');
+
+    // Headings (###, ##, #) — must come before <br> conversion.
+    html = html.replace(/^#{1,6}\s(.+)$/gm, function(match, content) {
+        const level = match.match(/^#+/)[0].length;
+        const hClass = level === 1 ? 'md-h1' : level === 2 ? 'md-h2' : level === 3 ? 'md-h3' : 'md-h4';
+        return '<h2 class="' + hClass + '">' + content + '</h2>';
+    });
+
+    // Horizontal rule
+    html = html.replace(/^---+\s*$/gm, '<hr>');
+
+    // Blockquotes
+    html = html.replace(/^>\s(.+)$/gm, '<div class="blockquote">$1</div>');
+
+    // Unordered lists
+    html = html.replace(/^[\s]*[-*+]\s(.+)$/gm, '<li class="md-list-item">$1</li>');
+    html = html.replace(/(<li class="md-list-item">[\s\S]*<\/li>)(\n<li class="md-list-item">[\s\S]*<\/li>)*/gs, function(block) { return '<ul class="md-ul">' + block + '</ul>'; });
+
+    // Ordered lists
+    html = html.replace(/^[\s]*\d+\.\s(.+)$/gm, '<li class="md-list-item">$1</li>');
+    html = html.replace(/(<li class="md-list-item">[\s\S]*<\/li>)(\n<li class="md-list-item">[\s\S]*<\/li>)*/gs, function(block) { return '<ol class="md-ol">' + block + '</ol>'; });
+
+    // Bold (***) then (**)
+    html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    // Italic (*)
+    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+    // Remaining newlines -> <br>
+    html = html.replace(/\n/g, '<br>');
+
+    return html;
 }
 
 function renderSafeHtml(value) {
+    return markdownToHtml(value);
+}
     return markdownToHtml(value);
 }
 
@@ -72,6 +154,16 @@ function setText(id, value) {
     if (element) element.textContent = String(value ?? '');
 }
 
+function formatProvider(provider) {
+    const labels = {
+        gemini: 'Gemini',
+        groq: 'Groq',
+        deterministic: 'Deterministic fallback',
+        unknown: 'Provider status unavailable'
+    };
+    return labels[provider] || 'Provider status unavailable';
+}
+
 function setSafeMarkdown(id, value) {
     const element = document.getElementById(id);
     if (element) element.innerHTML = renderSafeHtml(value);
@@ -103,6 +195,9 @@ async function analyzeCode() {
     setText('bugs-output', 'Checking for bugs and vulnerabilities…');
     setText('refactor-output', 'Preparing refactoring results…');
     setText('docs-output', 'Preparing documentation…');
+    ['review', 'bugs', 'refactor', 'docs'].forEach(name => {
+        setText(`provider-${name}`, 'Provider: pending');
+    });
     switchTab('review');
 
     try {
@@ -115,7 +210,8 @@ async function analyzeCode() {
         if (!response.ok) {
             const detail = result.detail;
             throw new Error(typeof detail === 'string' ? detail :
-                (detail?.message || result.message || `Analysis failed (HTTP ${response.status}).`));
+                (detail?.error?.message || detail?.message || result.message ||
+                    `Analysis failed (HTTP ${response.status}).`));
         }
 
         lastAnalysis = { ...result, filename: filenameForLanguage(language), language, content };
@@ -126,6 +222,17 @@ async function analyzeCode() {
             refactorElement.innerHTML = renderRefactorDiff(content, result.refactored || content);
         }
         setSafeMarkdown('docs-output', result.docs || 'No documentation was returned.');
+        const providers = result.agent_providers || {};
+        const agentNames = {
+            review: 'reviewer',
+            bugs: 'bug_hunter',
+            refactor: 'refactor',
+            docs: 'documentation'
+        };
+        Object.entries(agentNames).forEach(([view, agent]) => {
+            setText(`provider-${view}`, `Provider: ${formatProvider(providers[agent])}`);
+        });
+        setText('refactor-explanation', result.refactor_explanation || '');
         setText('health-score-pill', `Score: ${result.health_score ?? result.metrics?.health_score ?? '--'}`);
         setText('risk-badge', `Risk: ${result.risk_level ?? result.metrics?.risk_level ?? '--'}`);
     } catch (error) {
@@ -134,6 +241,10 @@ async function analyzeCode() {
         setText('bugs-output', 'Bug analysis unavailable because the request failed.');
         setText('refactor-output', 'Refactoring unavailable because the request failed.');
         setText('docs-output', 'Documentation unavailable because the request failed.');
+        ['review', 'bugs', 'refactor', 'docs'].forEach(name => {
+            setText(`provider-${name}`, 'Provider: unavailable');
+        });
+        setText('refactor-explanation', '');
         lastAnalysis = null;
         switchTab('review');
     } finally {

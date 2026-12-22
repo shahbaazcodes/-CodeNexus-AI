@@ -1,11 +1,36 @@
 import ast
+import os
 import re
+import secrets
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
 from sklearn.ensemble import RandomForestClassifier
+from typing import Optional
 
 app = FastAPI(title="CodeNexus AI — MCP Core Engine", version="2.0.0")
+MCP_API_KEY = os.getenv("MCP_API_KEY", "").strip()
+
+
+def require_mcp_api_key(authorization: Optional[str] = Header(default=None)) -> None:
+    if not MCP_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="MCP authentication is not configured",
+        )
+    scheme, separator, supplied_key = (authorization or "").partition(" ")
+    if (
+        scheme.lower() != "bearer"
+        or not separator
+        or not secrets.compare_digest(
+            supplied_key.encode("utf-8"),
+            MCP_API_KEY.encode("utf-8"),
+        )
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing bearer token",
+        )
 
 # ─── Machine Learning Risk Classifier Model Initialization ────────
 #
@@ -104,7 +129,7 @@ def extract_multi_language_features(code: str, lang: str):
 def health():
     return {"status": "online", "engine": "CodeNexus MCP 2.0 (ML + AST Enabled)"}
 
-@app.post("/code/metrics")
+@app.post("/code/metrics", dependencies=[Depends(require_mcp_api_key)])
 def get_metrics(payload: CodePayload):
     comp, lines, bare, todos, depth, err, extra = extract_multi_language_features(payload.content, payload.language.lower())
     features = np.array([[comp, lines, bare, todos, depth]])
@@ -132,7 +157,7 @@ def get_metrics(payload: CodePayload):
         "ml_classifier": "experimental"
     }
 
-@app.post("/code/analyze")
+@app.post("/code/analyze", dependencies=[Depends(require_mcp_api_key)])
 def analyze(payload: CodePayload):
     metrics = get_metrics(payload)
     issues = []
@@ -144,7 +169,7 @@ def analyze(payload: CodePayload):
         issues.append(f"Found {metrics['todo_count']} uncompleted TODO items.")
     return {"issues": issues, "metrics": metrics}
 
-@app.post("/code/find_bugs")
+@app.post("/code/find_bugs", dependencies=[Depends(require_mcp_api_key)])
 def find_bugs(payload: CodePayload):
     metrics = get_metrics(payload)
     bugs = []
@@ -162,7 +187,7 @@ def find_bugs(payload: CodePayload):
             
     return {"bugs": bugs, "risk_level": metrics["risk_level"]}
 
-@app.post("/code/refactor")
+@app.post("/code/refactor", dependencies=[Depends(require_mcp_api_key)])
 def refactor(payload: CodePayload):
     refactored = payload.content
     if payload.language.lower() == "python":
@@ -171,7 +196,7 @@ def refactor(payload: CodePayload):
         refactored = re.sub(r"(?<!=)==(?!=)", "===", refactored)
     return {"refactored_code": refactored}
 
-@app.post("/code/document")
+@app.post("/code/document", dependencies=[Depends(require_mcp_api_key)])
 def document(payload: CodePayload):
     doc_header = f"/**\n * File: {payload.filename}\n * Language: {payload.language}\n * Auto-documented by CodeNexus AI Engine\n */\n\n"
     return {"documented_code": doc_header + payload.content}
