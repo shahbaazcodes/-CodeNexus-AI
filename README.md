@@ -1,4 +1,4 @@
-# 🛡️ CodeNexus AI — Multi-Agent Code Review System
+# 🛡️ CodeNexus AI — Multi-Agent Code Review System.
 
 > **A multi-agent system for automated code analysis, bug detection, refactoring, and documentation.**
 >
